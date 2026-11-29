@@ -134,3 +134,11 @@ beeper-discord-bridge/
 └── systemd/
     └── beeper-discord-bridge.service  # Systemd service unit file
 ```
+
+
+---
+
+## Contact
+
+- Email: quatricsoftware@gmail.com
+- Discord: https://discord.gg/GDsUqK498S
