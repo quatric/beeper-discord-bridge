@@ -23,9 +23,7 @@ def setup_logging(level_name: str):
 
 
 async def async_main():
-    parser = argparse.ArgumentParser(
-        description="Beeper <-> Discord Bidirectional Dynamic Bridge"
-    )
+    parser = argparse.ArgumentParser(description="Beeper <-> Discord Bidirectional Dynamic Bridge")
     parser.add_argument(
         "-c",
         "--config",

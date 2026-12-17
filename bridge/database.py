@@ -65,9 +65,7 @@ class Database:
                     created_at REAL NOT NULL
                 )
                 """)
-            cursor.execute(
-                "CREATE INDEX IF NOT EXISTS idx_msg_discord_id ON message_mappings(discord_message_id)"
-            )
+            cursor.execute("CREATE INDEX IF NOT EXISTS idx_msg_discord_id ON message_mappings(discord_message_id)")
 
             # Outgoing transaction tracking to prevent echo loops
             cursor.execute("""
@@ -160,9 +158,7 @@ class Database:
             )
             conn.commit()
 
-    def update_room_activity(
-        self, matrix_room_id: str, room_name: Optional[str] = None
-    ):
+    def update_room_activity(self, matrix_room_id: str, room_name: Optional[str] = None):
         now = time.time()
         with self._get_connection() as conn:
             cursor = conn.cursor()
@@ -300,9 +296,7 @@ class Database:
             row = cursor.fetchone()
             return dict(row) if row else None
 
-    def get_matrix_event_by_discord_message(
-        self, discord_message_id: int
-    ) -> Optional[str]:
+    def get_matrix_event_by_discord_message(self, discord_message_id: int) -> Optional[str]:
         """Reverse lookup: find the source-platform message id (matrix_event_id)
         that a given Discord message was relayed from."""
         with self._get_connection() as conn:

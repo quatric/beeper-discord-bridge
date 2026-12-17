@@ -94,16 +94,12 @@ class TestBridgeComponents(unittest.TestCase):
     def test_teams_wire_id_is_not_a_display_name(self):
         wire_id = "8:orgid:5addaade-a562-4e81-a521-e8be67113e79"
         self.assertEqual(_valid_display_name(wire_id), "")
-        sender_id, sender_name = _ic3_sender(
-            {"from": wire_id, "imdisplayname": wire_id}
-        )
+        sender_id, sender_name = _ic3_sender({"from": wire_id, "imdisplayname": wire_id})
         self.assertEqual(sender_id, wire_id)
         self.assertEqual(sender_name, "Teams User")
 
     def test_ic3_prefers_token_display_name(self):
-        _, sender_name = _ic3_sender(
-            {"imdisplayname": "8:orgid:abc", "fromDisplayNameInToken": "Alex Doe"}
-        )
+        _, sender_name = _ic3_sender({"imdisplayname": "8:orgid:abc", "fromDisplayNameInToken": "Alex Doe"})
         self.assertEqual(sender_name, "Alex Doe")
 
     def test_stale_room_mappings(self):
@@ -130,9 +126,7 @@ class TestBridgeComponents(unittest.TestCase):
 class TestEncryptedMatrixEvents(unittest.IsolatedAsyncioTestCase):
     async def test_live_encrypted_event_provisions_room_and_requests_key(self):
         on_room_discovered = AsyncMock()
-        client = MatrixBridgeClient(
-            MatrixConfig(), on_room_discovered=on_room_discovered
-        )
+        client = MatrixBridgeClient(MatrixConfig(), on_room_discovered=on_room_discovered)
         client._initial_sync_complete = True
         client.client = MagicMock()
         client.client.request_room_key = AsyncMock(return_value=SimpleNamespace())
@@ -144,19 +138,13 @@ class TestEncryptedMatrixEvents(unittest.IsolatedAsyncioTestCase):
 
         await client._on_megolm_event(room, event)
 
-        on_room_discovered.assert_awaited_once_with(
-            room.room_id, room, only_if_named=False
-        )
+        on_room_discovered.assert_awaited_once_with(room.room_id, room, only_if_named=False)
         client.client.request_room_key.assert_awaited_once_with(event)
-        self.assertEqual(
-            client._pending_megolm_events[event.session_id], [(room, event)]
-        )
+        self.assertEqual(client._pending_megolm_events[event.session_id], [(room, event)])
 
     async def test_startup_encrypted_event_does_not_mass_provision(self):
         on_room_discovered = AsyncMock()
-        client = MatrixBridgeClient(
-            MatrixConfig(), on_room_discovered=on_room_discovered
-        )
+        client = MatrixBridgeClient(MatrixConfig(), on_room_discovered=on_room_discovered)
         client.client = MagicMock()
         client.client.request_room_key = AsyncMock()
 

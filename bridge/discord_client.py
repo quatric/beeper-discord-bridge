@@ -37,9 +37,7 @@ class DiscordBridgeClient(commands.Bot):
 
         super().__init__(
             command_prefix=(
-                config.command_prefix + " "
-                if not config.command_prefix.endswith(" ")
-                else config.command_prefix
+                config.command_prefix + " " if not config.command_prefix.endswith(" ") else config.command_prefix
             ),
             intents=intents,
             help_command=None,
@@ -61,9 +59,7 @@ class DiscordBridgeClient(commands.Bot):
 
     async def on_ready(self):
         """Called when Discord bot successfully connects."""
-        logger.info(
-            "Discord bot logged in as %s (ID: %d)", self.user.name, self.user.id
-        )
+        logger.info("Discord bot logged in as %s (ID: %d)", self.user.name, self.user.id)
 
         # Resolve guild
         if self.config.guild_id != 0:
@@ -96,9 +92,7 @@ class DiscordBridgeClient(commands.Bot):
                     matched_member = m
                     break
         if matched_member:
-            self.user_display_name = (
-                matched_member.display_name or matched_member.name or "You"
-            )
+            self.user_display_name = matched_member.display_name or matched_member.name or "You"
             self.user_avatar_url = matched_member.display_avatar.url
             logger.info(
                 "Detected primary bridge user identity: %s (Avatar: %s)",
@@ -129,15 +123,11 @@ class DiscordBridgeClient(commands.Bot):
 
         self.status_channel = channel
 
-    async def send_status_message(
-        self, message: str = "", embed: Optional[discord.Embed] = None
-    ):
+    async def send_status_message(self, message: str = "", embed: Optional[discord.Embed] = None):
         """Send a message to the status channel."""
         if self.status_channel:
             try:
-                await self.status_channel.send(
-                    content=message if not embed else None, embed=embed
-                )
+                await self.status_channel.send(content=message if not embed else None, embed=embed)
             except Exception as e:
                 logger.debug("Could not send status message: %s", e)
 
@@ -181,20 +171,14 @@ class DiscordBridgeClient(commands.Bot):
                 desired_name = self.sanitize_channel_name(room_name)
                 if channel.name != desired_name:
                     try:
-                        await channel.edit(
-                            name=desired_name, reason="Remove bridge network prefix"
-                        )
+                        await channel.edit(name=desired_name, reason="Remove bridge network prefix")
                     except Exception as exc:
-                        logger.warning(
-                            "Could not rename channel %s: %s", channel.id, exc
-                        )
+                        logger.warning("Could not rename channel %s: %s", channel.id, exc)
 
                 # Keep the channel in the category matching its bridge network,
                 # so renaming a network's category (or fixing a wrong mapping)
                 # also fixes channels created before the change.
-                desired_category = await self.get_or_create_category(
-                    self.get_category_for_network(network)
-                )
+                desired_category = await self.get_or_create_category(self.get_category_for_network(network))
                 if desired_category and channel.category_id != desired_category.id:
                     try:
                         await channel.edit(
@@ -211,20 +195,14 @@ class DiscordBridgeClient(commands.Bot):
                 return channel
 
         if not self.bridge_config.auto_create_channels:
-            logger.debug(
-                "Auto create channels is disabled. Skipping room %s", matrix_room_id
-            )
+            logger.debug("Auto create channels is disabled. Skipping room %s", matrix_room_id)
             return None
 
         # Create new channel
         sanitized_name = self.sanitize_channel_name(room_name, network)
-        category = await self.get_or_create_category(
-            self.get_category_for_network(network)
-        )
+        category = await self.get_or_create_category(self.get_category_for_network(network))
 
-        channel_topic = (
-            f"Matrix Room: {matrix_room_id} | Network: {network} | {room_name}"
-        )
+        channel_topic = f"Matrix Room: {matrix_room_id} | Network: {network} | {room_name}"
         if len(channel_topic) > 1024:
             channel_topic = channel_topic[:1020] + "..."
 
@@ -296,19 +274,11 @@ class DiscordBridgeClient(commands.Bot):
             "direct_messages": "\U0001f4ac Direct Messages",
             "matrix": "\U0001f4ac Matrix Rooms",
         }
-        return platform_titles.get(
-            network.lower(), f"\U0001f4ac {network.capitalize()}"
-        )
+        return platform_titles.get(network.lower(), f"\U0001f4ac {network.capitalize()}")
 
-    async def get_or_create_category(
-        self, category_name: str
-    ) -> Optional[discord.CategoryChannel]:
+    async def get_or_create_category(self, category_name: str) -> Optional[discord.CategoryChannel]:
         """Get an existing Discord category by name or create it."""
-        if (
-            not self.target_guild
-            or not category_name
-            or self.config.category_mode == "none"
-        ):
+        if not self.target_guild or not category_name or self.config.category_mode == "none":
             return None
 
         if category_name in self._category_cache:
@@ -341,9 +311,7 @@ class DiscordBridgeClient(commands.Bot):
         if channel:
             return channel
 
-        category = (
-            await self.get_or_create_category(category_name) if category_name else None
-        )
+        category = await self.get_or_create_category(category_name) if category_name else None
         channel_topic = topic[:1024] if topic else None
 
         try:
@@ -364,9 +332,7 @@ class DiscordBridgeClient(commands.Bot):
 
     # ---------------- Webhook Management & Puppeting ---------------- #
 
-    async def get_or_create_webhook(
-        self, channel: discord.TextChannel
-    ) -> Optional[discord.Webhook]:
+    async def get_or_create_webhook(self, channel: discord.TextChannel) -> Optional[discord.Webhook]:
         """Get cached webhook or create a new webhook for the channel."""
         if channel.id in self._webhook_cache:
             return self._webhook_cache[channel.id]
@@ -425,11 +391,9 @@ class DiscordBridgeClient(commands.Bot):
         discord_files = []
         if files:
             for idx, (filename, data) in enumerate(files):
-                clean_fname = re.sub(
-                    r"[^\w\.\-_]", "_", filename or f"attachment_{idx+1}.png"
-                )
+                clean_fname = re.sub(r"[^\w\.\-_]", "_", filename or f"attachment_{idx + 1}.png")
                 if not clean_fname or clean_fname == "_":
-                    clean_fname = f"attachment_{idx+1}.png"
+                    clean_fname = f"attachment_{idx + 1}.png"
                 # If no extension, add .png
                 if "." not in clean_fname:
                     clean_fname = f"{clean_fname}.png"
@@ -460,16 +424,10 @@ class DiscordBridgeClient(commands.Bot):
         if self.config.enable_webhooks:
             webhook = await self.get_or_create_webhook(channel)
 
-        clean_avatar = (
-            str(avatar_url).strip()
-            if (avatar_url and str(avatar_url).strip().startswith("http"))
-            else None
-        )
+        clean_avatar = str(avatar_url).strip() if (avatar_url and str(avatar_url).strip().startswith("http")) else None
         if not clean_avatar:
             encoded_name = urllib.parse.quote(clean_sender.replace(" (You)", ""))
-            clean_avatar = (
-                f"https://ui-avatars.com/api/{encoded_name}/256/39D9B7/ffffff"
-            )
+            clean_avatar = f"https://ui-avatars.com/api/{encoded_name}/256/39D9B7/ffffff"
 
         sent_msg_ids = []
         try:
@@ -496,9 +454,7 @@ class DiscordBridgeClient(commands.Bot):
                                 he,
                             )
                             # Re-create fresh file objects or retry text
-                            fallback_content = (
-                                chunk or ""
-                            ) + "\n*(Attachment exceeded Discord upload limit)*"
+                            fallback_content = (chunk or "") + "\n*(Attachment exceeded Discord upload limit)*"
                             msg = await webhook.send(
                                 content=fallback_content.strip(),
                                 username=clean_sender,
@@ -523,9 +479,7 @@ class DiscordBridgeClient(commands.Bot):
                     except discord.HTTPException as he:
                         if cur_files:
                             fallback_content = f"{header}{chunk}\n*(Attachment exceeded Discord upload limit)*"
-                            msg = await channel.send(
-                                content=fallback_content.strip(), silent=silent
-                            )
+                            msg = await channel.send(content=fallback_content.strip(), silent=silent)
                             sent_msg_ids.append(msg.id)
                         else:
                             raise
@@ -596,15 +550,11 @@ class DiscordBridgeClient(commands.Bot):
                     except Exception:
                         pass
 
-    async def add_reaction_to_message(
-        self, channel_id: int, discord_message_id: int, emoji: str
-    ) -> bool:
+    async def add_reaction_to_message(self, channel_id: int, discord_message_id: int, emoji: str) -> bool:
         """Add an emoji reaction to an already-sent Discord message (used to
         mirror an incoming BlueBubbles tapback)."""
         try:
-            channel = self.get_channel(channel_id) or await self.fetch_channel(
-                channel_id
-            )
+            channel = self.get_channel(channel_id) or await self.fetch_channel(channel_id)
             message = await channel.fetch_message(discord_message_id)
             await message.add_reaction(emoji)
             return True
@@ -617,15 +567,11 @@ class DiscordBridgeClient(commands.Bot):
             )
             return False
 
-    async def remove_reaction_from_message(
-        self, channel_id: int, discord_message_id: int, emoji: str
-    ) -> bool:
+    async def remove_reaction_from_message(self, channel_id: int, discord_message_id: int, emoji: str) -> bool:
         """Remove the bot's own emoji reaction from a Discord message (used
         when an incoming BlueBubbles tapback is retracted)."""
         try:
-            channel = self.get_channel(channel_id) or await self.fetch_channel(
-                channel_id
-            )
+            channel = self.get_channel(channel_id) or await self.fetch_channel(channel_id)
             message = await channel.fetch_message(discord_message_id)
             await message.remove_reaction(emoji, self.user)
             return True
@@ -699,12 +645,8 @@ class DiscordBridgeClient(commands.Bot):
                 value=self.target_guild.name if self.target_guild else "None",
                 inline=True,
             )
-            embed.add_field(
-                name="Active Bridged Channels", value=str(len(mappings)), inline=True
-            )
-            embed.add_field(
-                name="Category Mode", value=self.config.category_mode, inline=True
-            )
+            embed.add_field(name="Active Bridged Channels", value=str(len(mappings)), inline=True)
+            embed.add_field(name="Category Mode", value=self.config.category_mode, inline=True)
             embed.add_field(
                 name="Webhooks Enabled",
                 value=str(self.config.enable_webhooks),
@@ -714,23 +656,17 @@ class DiscordBridgeClient(commands.Bot):
             await message.channel.send(embed=embed)
 
         elif cmd == "sync":
-            status_msg = await message.channel.send(
-                "🔄 Initiating Matrix room sync and channel creation..."
-            )
+            status_msg = await message.channel.send("🔄 Initiating Matrix room sync and channel creation...")
             if self.on_manual_sync_callback:
                 count = await self.on_manual_sync_callback()
-                await status_msg.edit(
-                    content=f"✅ Sync complete! Discovered and mapped **{count}** Beeper rooms."
-                )
+                await status_msg.edit(content=f"✅ Sync complete! Discovered and mapped **{count}** Beeper rooms.")
             else:
                 await status_msg.edit(content="⚠️ Manual sync callback not configured.")
 
         elif cmd == "info":
             room_id = self.db.get_matrix_room_by_channel(message.channel.id)
             if not room_id:
-                await message.channel.send(
-                    "ℹ️ This Discord channel is not linked to a Matrix/Beeper room."
-                )
+                await message.channel.send("ℹ️ This Discord channel is not linked to a Matrix/Beeper room.")
                 return
             mapping = self.db.get_room_mapping(room_id)
             embed = discord.Embed(
@@ -793,13 +729,9 @@ class DiscordBridgeClient(commands.Bot):
                 )
                 if self.config.enable_webhooks:
                     await self.get_or_create_webhook(channel)
-                await message.channel.send(
-                    f"✅ Created and linked **#{clean_name}** for XMPP contact `{target_jid}`."
-                )
+                await message.channel.send(f"✅ Created and linked **#{clean_name}** for XMPP contact `{target_jid}`.")
             else:
-                await message.channel.send(
-                    f"❌ Failed creating channel for `{target_jid}`."
-                )
+                await message.channel.send(f"❌ Failed creating channel for `{target_jid}`.")
 
         elif cmd == "aim" and args:
             target_sn = " ".join(args).strip()
@@ -824,13 +756,9 @@ class DiscordBridgeClient(commands.Bot):
                 )
                 if self.config.enable_webhooks:
                     await self.get_or_create_webhook(channel)
-                await message.channel.send(
-                    f"✅ Created and linked **#{clean_name}** for AIM contact `{target_sn}`."
-                )
+                await message.channel.send(f"✅ Created and linked **#{clean_name}** for AIM contact `{target_sn}`.")
             else:
-                await message.channel.send(
-                    f"❌ Failed creating channel for `{target_sn}`."
-                )
+                await message.channel.send(f"❌ Failed creating channel for `{target_sn}`.")
 
         elif cmd in ("slsk", "slskd", "soulseek") and args:
             target_user = " ".join(args).strip()
@@ -859,9 +787,7 @@ class DiscordBridgeClient(commands.Bot):
                     f"✅ Created and linked **#{clean_name}** for Soulseek user `{target_user}`."
                 )
             else:
-                await message.channel.send(
-                    f"❌ Failed creating channel for `{target_user}`."
-                )
+                await message.channel.send(f"❌ Failed creating channel for `{target_user}`.")
 
         elif cmd == "teams" and args:
             raw_token = args[0].strip()
@@ -881,9 +807,7 @@ class DiscordBridgeClient(commands.Bot):
             room_id = self.db.get_matrix_room_by_channel(message.channel.id)
             if room_id:
                 self.db.delete_room_mapping(room_id)
-                await message.channel.send(
-                    f"✅ Unlinked **#{message.channel.name}** from Matrix room `{room_id}`."
-                )
+                await message.channel.send(f"✅ Unlinked **#{message.channel.name}** from Matrix room `{room_id}`.")
             else:
                 await message.channel.send("ℹ️ This channel was not linked.")
 
@@ -924,7 +848,5 @@ class DiscordBridgeClient(commands.Bot):
                 value="Unlink the current channel from its Matrix room.",
                 inline=False,
             )
-            embed.add_field(
-                name=f"`{prefix} help`", value="Display this help menu.", inline=False
-            )
+            embed.add_field(name=f"`{prefix} help`", value="Display this help menu.", inline=False)
             await message.channel.send(embed=embed)

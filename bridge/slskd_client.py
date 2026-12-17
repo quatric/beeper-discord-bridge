@@ -48,13 +48,9 @@ class SLSKDBridgeClient:
         if self._session and self._session.closed:
             self._session = None
         if not self._session:
-            connector = aiohttp.TCPConnector(
-                force_close=True, enable_cleanup_closed=True
-            )
+            connector = aiohttp.TCPConnector(force_close=True, enable_cleanup_closed=True)
             timeout = aiohttp.ClientTimeout(total=20, connect=5)
-            self._session = aiohttp.ClientSession(
-                connector=connector, timeout=timeout, headers=self._headers()
-            )
+            self._session = aiohttp.ClientSession(connector=connector, timeout=timeout, headers=self._headers())
         return self._session
 
     async def start(self):
@@ -69,25 +65,17 @@ class SLSKDBridgeClient:
                     data = await resp.json()
                     version_info = data.get("version", {})
                     version = (
-                        version_info.get("current", "unknown")
-                        if isinstance(version_info, dict)
-                        else str(version_info)
+                        version_info.get("current", "unknown") if isinstance(version_info, dict) else str(version_info)
                     )
                     user_info = data.get("user", {})
-                    username = (
-                        user_info.get("username", "unknown")
-                        if isinstance(user_info, dict)
-                        else ""
-                    )
+                    username = user_info.get("username", "unknown") if isinstance(user_info, dict) else ""
                     logger.info(
                         "✅ Connected to SLSKD API (Version: %s, User: %s)",
                         version,
                         username,
                     )
                 elif resp.status == 401:
-                    logger.error(
-                        "SLSKD authentication failed (HTTP 401). Please check api_key in config.yaml"
-                    )
+                    logger.error("SLSKD authentication failed (HTTP 401). Please check api_key in config.yaml")
                 else:
                     logger.warning("SLSKD API check returned HTTP %d", resp.status)
         except Exception as e:
@@ -258,9 +246,7 @@ class SLSKDBridgeClient:
 
         for room_info in rooms:
             room_name = (
-                room_info.get("name")
-                or room_info.get("roomName")
-                or (room_info if isinstance(room_info, str) else "")
+                room_info.get("name") or room_info.get("roomName") or (room_info if isinstance(room_info, str) else "")
             )
             if not room_name:
                 continue
@@ -341,13 +327,9 @@ class SLSKDBridgeClient:
 
             async with session.post(url, data=json.dumps(text), headers=headers) as resp:
                 if resp.status in (200, 201, 204):
-                    logger.info(
-                        "Sent SLSKD private message to %s: %s", username, text[:50]
-                    )
+                    logger.info("Sent SLSKD private message to %s: %s", username, text[:50])
                     msg_id = f"slsk_pm_sent_{uuid.uuid4().hex[:12]}"
-                    self._processed_msg_ids.add(
-                        f"slsk_pm_{username}_{msg_id}_{time.time()}_{text[:20]}"
-                    )
+                    self._processed_msg_ids.add(f"slsk_pm_{username}_{msg_id}_{time.time()}_{text[:20]}")
                     return msg_id
                 else:
                     logger.error(
@@ -371,13 +353,9 @@ class SLSKDBridgeClient:
 
             async with session.post(url, data=json.dumps(text), headers=headers) as resp:
                 if resp.status in (200, 201, 204):
-                    logger.info(
-                        "Sent SLSKD room message in #%s: %s", room_name, text[:50]
-                    )
+                    logger.info("Sent SLSKD room message in #%s: %s", room_name, text[:50])
                     msg_id = f"slsk_rm_sent_{uuid.uuid4().hex[:12]}"
-                    self._processed_msg_ids.add(
-                        f"slsk_rm_{room_name}_{msg_id}_{time.time()}_{text[:20]}"
-                    )
+                    self._processed_msg_ids.add(f"slsk_rm_{room_name}_{msg_id}_{time.time()}_{text[:20]}")
                     return msg_id
                 else:
                     logger.error(

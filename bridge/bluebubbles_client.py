@@ -36,8 +36,28 @@ TAPBACK_TO_EMOJI = {
 # picks still collapses down to one of iMessage's 6 real tapback types.
 EMOJI_ALIASES = {
     "love": [
-        "❤️", "❤", "🧡", "💛", "💚", "💙", "💜", "🖤", "🤍", "🤎", "🩷", "🩵", "🩶",
-        "💕", "💞", "💓", "💗", "💖", "💘", "💝", "😍", "🥰",
+        "❤️",
+        "❤",
+        "🧡",
+        "💛",
+        "💚",
+        "💙",
+        "💜",
+        "🖤",
+        "🤍",
+        "🤎",
+        "🩷",
+        "🩵",
+        "🩶",
+        "💕",
+        "💞",
+        "💓",
+        "💗",
+        "💖",
+        "💘",
+        "💝",
+        "😍",
+        "🥰",
     ],
     "like": ["👍", "👍🏻", "👍🏼", "👍🏽", "👍🏾", "👍🏿"],
     "dislike": ["👎", "👎🏻", "👎🏼", "👎🏽", "👎🏾", "👎🏿"],
@@ -115,9 +135,7 @@ class BlueBubblesBridgeClient:
         if self._session and self._session.closed:
             self._session = None
         if not self._session:
-            connector = aiohttp.TCPConnector(
-                force_close=True, enable_cleanup_closed=True
-            )
+            connector = aiohttp.TCPConnector(force_close=True, enable_cleanup_closed=True)
             timeout = aiohttp.ClientTimeout(total=20, connect=5)
             self._session = aiohttp.ClientSession(connector=connector, timeout=timeout)
         return self._session
@@ -164,9 +182,7 @@ class BlueBubblesBridgeClient:
         try:
             session = await self._ensure_session()
             url = self._api_url("contact")
-            async with session.get(
-                url, timeout=aiohttp.ClientTimeout(total=10)
-            ) as resp:
+            async with session.get(url, timeout=aiohttp.ClientTimeout(total=10)) as resp:
                 if resp.status == 200:
                     data = await resp.json()
                     contacts = data.get("data", [])
@@ -206,9 +222,7 @@ class BlueBubblesBridgeClient:
                     )
                     return len(contacts)
                 else:
-                    logger.warning(
-                        "Failed fetching BlueBubbles contacts: HTTP %d", resp.status
-                    )
+                    logger.warning("Failed fetching BlueBubbles contacts: HTTP %d", resp.status)
                     return 0
         except Exception as e:
             logger.error("Error refreshing BlueBubbles contacts: %s", e)
@@ -241,14 +255,10 @@ class BlueBubblesBridgeClient:
         try:
             session = await self._ensure_session()
             url = self._api_url("server/info")
-            async with session.get(
-                url, timeout=aiohttp.ClientTimeout(total=10)
-            ) as resp:
+            async with session.get(url, timeout=aiohttp.ClientTimeout(total=10)) as resp:
                 if resp.status == 200:
                     data = await resp.json()
-                    self._private_api_enabled = bool(
-                        (data.get("data") or {}).get("private_api")
-                    )
+                    self._private_api_enabled = bool((data.get("data") or {}).get("private_api"))
                     return self._private_api_enabled
         except Exception as e:
             logger.debug("Error checking BlueBubbles private API status: %s", e)
@@ -268,9 +278,7 @@ class BlueBubblesBridgeClient:
         session = await self._ensure_session()
         url = self._api_url(f"chat/{chat_guid}/read")
         try:
-            async with session.post(
-                url, json=None, timeout=aiohttp.ClientTimeout(total=10)
-            ) as resp:
+            async with session.post(url, json=None, timeout=aiohttp.ClientTimeout(total=10)) as resp:
                 if resp.status in (200, 201):
                     return True
                 logger.debug(
@@ -297,9 +305,7 @@ class BlueBubblesBridgeClient:
             return guid, 0
         return assoc_guid, 0
 
-    async def send_tapback(
-        self, chat_guid: str, target_guid: str, target_part: int, tapback_name: str
-    ) -> bool:
+    async def send_tapback(self, chat_guid: str, target_guid: str, target_part: int, tapback_name: str) -> bool:
         """Send (or remove, if tapback_name is prefixed with '-') a tapback
         reaction to a message via BlueBubbles' Private API."""
         if not await self.is_private_api_enabled():
@@ -320,9 +326,7 @@ class BlueBubblesBridgeClient:
             "reaction": tapback_name,
         }
         try:
-            async with session.post(
-                url, json=payload, timeout=aiohttp.ClientTimeout(total=15)
-            ) as resp:
+            async with session.post(url, json=payload, timeout=aiohttp.ClientTimeout(total=15)) as resp:
                 if resp.status in (200, 201):
                     return True
                 err_text = await resp.text()
@@ -353,16 +357,12 @@ class BlueBubblesBridgeClient:
             "with": ["chats", "chat.participants", "handle", "attachments"],
         }
         try:
-            async with session.post(
-                url, json=payload, timeout=aiohttp.ClientTimeout(total=10)
-            ) as resp:
+            async with session.post(url, json=payload, timeout=aiohttp.ClientTimeout(total=10)) as resp:
                 if resp.status == 200:
                     data = await resp.json()
                     return data.get("data", [])
                 else:
-                    logger.warning(
-                        "Failed fetching BlueBubbles messages: HTTP %d", resp.status
-                    )
+                    logger.warning("Failed fetching BlueBubbles messages: HTTP %d", resp.status)
                     return []
         except Exception as e:
             logger.error("Error querying BlueBubbles messages: %s", e)
@@ -373,24 +373,13 @@ class BlueBubblesBridgeClient:
         is_group = bool(chat.get("isGroup") or ";+;" in chat_guid)
         participants = chat.get("participants", [])
 
-        if (
-            display_name
-            and not is_group
-            and (
-                display_name.startswith("+") or display_name.replace("-", "").isdigit()
-            )
-        ):
+        if display_name and not is_group and (display_name.startswith("+") or display_name.replace("-", "").isdigit()):
             resolved = self.resolve_address(display_name)
             return resolved if resolved != display_name else display_name
         elif display_name:
             return display_name
         elif participants:
-            names = [
-                p.get("displayName")
-                or self.resolve_address(p.get("address"))
-                or "Unknown"
-                for p in participants
-            ]
+            names = [p.get("displayName") or self.resolve_address(p.get("address")) or "Unknown" for p in participants]
             return ", ".join(names)
         else:
             parts = chat_guid.split(";")
@@ -398,9 +387,7 @@ class BlueBubblesBridgeClient:
             return self.resolve_address(raw_addr)
 
     @staticmethod
-    def _normalize_attachment(
-        filename: str, data: bytes, mime_type: str
-    ) -> Tuple[str, bytes]:
+    def _normalize_attachment(filename: str, data: bytes, mime_type: str) -> Tuple[str, bytes]:
         """Fix a BlueBubbles attachment's filename/bytes so Discord can
         actually preview it: convert HEIC/HEIF photos to JPEG (Discord has no
         inline preview for HEIC at all), and otherwise make sure the filename
@@ -408,9 +395,7 @@ class BlueBubblesBridgeClient:
         a missing/wrong extension (which previously always fell back to a
         blind ".png", producing a broken image for any non-PNG attachment)."""
         mime_type = (mime_type or "").split(";")[0].strip().lower()
-        is_heic = mime_type in ("image/heic", "image/heif") or filename.lower().endswith(
-            (".heic", ".heif")
-        )
+        is_heic = mime_type in ("image/heic", "image/heif") or filename.lower().endswith((".heic", ".heif"))
         if is_heic and HEIF_SUPPORT:
             try:
                 img = Image.open(io.BytesIO(data))
@@ -421,28 +406,20 @@ class BlueBubblesBridgeClient:
                 base = filename.rsplit(".", 1)[0] if "." in filename else filename
                 return f"{base}.jpg", buf.getvalue()
             except Exception as e:
-                logger.warning(
-                    "Failed converting HEIC attachment %s to JPEG: %s", filename, e
-                )
+                logger.warning("Failed converting HEIC attachment %s to JPEG: %s", filename, e)
 
-        ext = EXTENSION_OVERRIDES.get(mime_type) or (
-            mimetypes.guess_extension(mime_type) if mime_type else None
-        )
+        ext = EXTENSION_OVERRIDES.get(mime_type) or (mimetypes.guess_extension(mime_type) if mime_type else None)
         if ext:
             base = filename.rsplit(".", 1)[0] if "." in filename else filename
             filename = f"{base}{ext}"
         return filename, data
 
-    async def download_attachment(
-        self, attachment_guid: str
-    ) -> Optional[Tuple[bytes, Optional[str]]]:
+    async def download_attachment(self, attachment_guid: str) -> Optional[Tuple[bytes, Optional[str]]]:
         """Download an attachment's raw bytes from the BlueBubbles server."""
         session = await self._ensure_session()
         url = self._api_url(f"attachment/{attachment_guid}/download")
         try:
-            async with session.get(
-                url, timeout=aiohttp.ClientTimeout(total=30)
-            ) as resp:
+            async with session.get(url, timeout=aiohttp.ClientTimeout(total=30)) as resp:
                 if resp.status == 200:
                     data = await resp.read()
                     return data, resp.headers.get("Content-Type")
@@ -454,9 +431,7 @@ class BlueBubblesBridgeClient:
                     )
                     return None
         except Exception as e:
-            logger.error(
-                "Error downloading BlueBubbles attachment %s: %s", attachment_guid, e
-            )
+            logger.error("Error downloading BlueBubbles attachment %s: %s", attachment_guid, e)
             return None
 
     async def send_message(self, chat_guid: str, text: str) -> Optional[str]:
@@ -476,16 +451,12 @@ class BlueBubblesBridgeClient:
             "method": "apple-script",
         }
         try:
-            async with session.post(
-                url, json=payload, timeout=aiohttp.ClientTimeout(total=15)
-            ) as resp:
+            async with session.post(url, json=payload, timeout=aiohttp.ClientTimeout(total=15)) as resp:
                 if resp.status in (200, 201):
                     data = await resp.json()
                     msg_data = data.get("data", {}) or {}
                     msg_id = msg_data.get("guid") or temp_guid
-                    logger.info(
-                        "Sent BlueBubbles message to %s: %s", target_guid, text[:50]
-                    )
+                    logger.info("Sent BlueBubbles message to %s: %s", target_guid, text[:50])
                     return msg_id
                 else:
                     err_text = await resp.text()
@@ -498,9 +469,7 @@ class BlueBubblesBridgeClient:
                     if chat_guid.startswith("any;"):
                         sms_guid = "SMS;" + chat_guid[4:]
                         payload["chatGuid"] = sms_guid
-                        async with session.post(
-                            url, json=payload, timeout=aiohttp.ClientTimeout(total=15)
-                        ) as resp2:
+                        async with session.post(url, json=payload, timeout=aiohttp.ClientTimeout(total=15)) as resp2:
                             if resp2.status in (200, 201):
                                 data = await resp2.json()
                                 msg_data = data.get("data", {}) or {}
@@ -526,10 +495,7 @@ class BlueBubblesBridgeClient:
         await self.refresh_contacts()
         if is_connected:
             if await self.is_private_api_enabled():
-                logger.info(
-                    "BlueBubbles Private API detected: read receipts and tapback "
-                    "reactions are enabled."
-                )
+                logger.info("BlueBubbles Private API detected: read receipts and tapback reactions are enabled.")
             else:
                 logger.warning(
                     "BlueBubbles Private API is not enabled: read receipts and "
@@ -599,17 +565,11 @@ class BlueBubblesBridgeClient:
                         is_removal = assoc_type.startswith("-")
                         base_type = assoc_type[1:] if is_removal else assoc_type
                         tapback_name = next(
-                            (
-                                name
-                                for name in TAPBACK_TO_EMOJI
-                                if name in base_type
-                            ),
+                            (name for name in TAPBACK_TO_EMOJI if name in base_type),
                             None,
                         )
                         if tapback_name and self.on_reaction_callback:
-                            target_guid, target_part = self._parse_associated_guid(
-                                assoc_guid
-                            )
+                            target_guid, target_part = self._parse_associated_guid(assoc_guid)
                             try:
                                 await self.on_reaction_callback(
                                     chat_guid=chat_guid,
@@ -641,14 +601,11 @@ class BlueBubblesBridgeClient:
                         sender_id = "me"
                     else:
                         if raw_sender_name and not (
-                            raw_sender_name.startswith("+")
-                            or raw_sender_name.replace("-", "").isdigit()
+                            raw_sender_name.startswith("+") or raw_sender_name.replace("-", "").isdigit()
                         ):
                             sender_name = raw_sender_name
                         else:
-                            sender_name = (
-                                self.resolve_address(sender_addr) or chat_title
-                            )
+                            sender_name = self.resolve_address(sender_addr) or chat_title
                         sender_id = sender_addr or ""
 
                     if is_from_me and not self.config.sync_self_messages:
@@ -678,9 +635,7 @@ class BlueBubblesBridgeClient:
                             continue
                         raw_mime = (att.get("mimeType") or "").split(";")[0].strip()
                         transfer_name = att.get("transferName") or ""
-                        if not raw_mime or transfer_name.lower().endswith(
-                            ".pluginpayloadattachment"
-                        ):
+                        if not raw_mime or transfer_name.lower().endswith(".pluginpayloadattachment"):
                             # iMessage rich-link previews (URLBalloonProvider) and
                             # similar app-extension payloads attach one of these
                             # per message - they're Apple's private serialized
@@ -707,9 +662,7 @@ class BlueBubblesBridgeClient:
                             continue
                         mime_type = att.get("mimeType") or content_type or ""
                         filename = att.get("transferName") or f"{att_guid}.bin"
-                        filename, data = self._normalize_attachment(
-                            filename, data, mime_type
-                        )
+                        filename, data = self._normalize_attachment(filename, data, mime_type)
                         files_to_send.append((filename, data))
 
                     if not text:

@@ -12,9 +12,7 @@ from typing import Optional, Dict, Any
 from playwright.async_api import async_playwright
 import yaml
 
-logging.basicConfig(
-    level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s"
-)
+logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger("teams_auth")
 
 # Directory the bridge is actually installed in (not the dev-container path
@@ -61,9 +59,7 @@ def update_config_token(token: str) -> bool:
         return False
 
 
-async def refresh_teams_token_headless(
-    user_data_dir: str = PROFILE_DIR, timeout_seconds: int = 40
-) -> Optional[str]:
+async def refresh_teams_token_headless(user_data_dir: str = PROFILE_DIR, timeout_seconds: int = 40) -> Optional[str]:
     """Launch headless Chromium to silently refresh Teams IC3 token using saved cookies/session."""
     logger.info("Attempting silent headless Teams token refresh...")
     if not os.path.exists(user_data_dir):
@@ -222,9 +218,7 @@ async def capture_teams_session():
             json.dump(auth_data, f, indent=2)
 
         logger.info("✅ Session successfully captured and saved!")
-        logger.info(
-            "Browser profile preserved in %s for headless auto-renewal.", PROFILE_DIR
-        )
+        logger.info("Browser profile preserved in %s for headless auto-renewal.", PROFILE_DIR)
         await context.close()
 
 
