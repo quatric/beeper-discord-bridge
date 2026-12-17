@@ -174,9 +174,7 @@ class BeeperDiscordBridge:
         now = time.time()
         self._recent_bb_reaction_echoes[key] = now
         cutoff = now - 30
-        to_delete = [
-            k for k, ts in self._recent_bb_reaction_echoes.items() if ts < cutoff
-        ]
+        to_delete = [k for k, ts in self._recent_bb_reaction_echoes.items() if ts < cutoff]
         for k in to_delete:
             del self._recent_bb_reaction_echoes[k]
 
@@ -189,9 +187,7 @@ class BeeperDiscordBridge:
         desired_name = self.discord_client.clean_channel_name(title)
         if channel and channel.name != desired_name:
             try:
-                await channel.edit(
-                    name=desired_name, reason="Use chat title without bridge prefix"
-                )
+                await channel.edit(name=desired_name, reason="Use chat title without bridge prefix")
             except Exception as exc:
                 logger.warning("Could not rename channel %s: %s", channel.id, exc)
 
@@ -236,9 +232,7 @@ class BeeperDiscordBridge:
         # Start BlueBubbles client if configured
         if self.bluebubbles_client:
             logger.info("Starting BlueBubbles iMessage client...")
-            await self.discord_client.get_or_create_category(
-                self.config.bluebubbles.category_name
-            )
+            await self.discord_client.get_or_create_category(self.config.bluebubbles.category_name)
             await self.bluebubbles_client.start()
 
         # Migrate any existing XMPP channel names to remove xmpp- prefix
@@ -247,59 +241,33 @@ class BeeperDiscordBridge:
         # Start AIM Phoenix client if configured
         if self.aim_client:
             logger.info("Starting AIM Phoenix client...")
-            await self.discord_client.get_or_create_category(
-                self.config.aim.category_name
-            )
+            await self.discord_client.get_or_create_category(self.config.aim.category_name)
             await self.aim_client.start()
 
         # Start SLSKD Soulseek client if configured
         if self.slskd_client:
             logger.info("Starting SLSKD Soulseek client...")
-            await self.discord_client.get_or_create_category(
-                self.config.slskd.category_name
-            )
+            await self.discord_client.get_or_create_category(self.config.slskd.category_name)
             await self.slskd_client.start()
 
         # Start Email client if configured
         if self.email_client:
             logger.info("Starting Email bridge client...")
-            await self.discord_client.get_or_create_category(
-                self.config.email.category_name
-            )
+            await self.discord_client.get_or_create_category(self.config.email.category_name)
             await self.email_client.start()
 
         # Channels are provisioned dynamically on real message activity (on-demand mode)
-        logger.info(
-            "Dynamic on-demand message sync active (channels created as messages arrive)."
-        )
+        logger.info("Dynamic on-demand message sync active (channels created as messages arrive).")
 
         # Send startup notification to Discord status channel
-        xmpp_status = (
-            f"**XMPP:** `Enabled` (`{self.config.xmpp.jid}`)\n"
-            if self.xmpp_client
-            else ""
-        )
+        xmpp_status = f"**XMPP:** `Enabled` (`{self.config.xmpp.jid}`)\n" if self.xmpp_client else ""
         teams_status = f"**MS Teams:** `Enabled`\n" if self.teams_client else ""
-        desktop_status = (
-            f"**Beeper Desktop:** `Enabled`\n" if self.beeper_desktop_client else ""
-        )
-        bluebubbles_status = (
-            f"**BlueBubbles:** `Enabled`\n" if self.bluebubbles_client else ""
-        )
-        aim_status = (
-            f"**AIM Phoenix:** `Enabled` (`{self.config.aim.screen_name}`)\n"
-            if self.aim_client
-            else ""
-        )
-        slskd_status = (
-            f"**Soulseek (SLSKD):** `Enabled` (`{self.config.slskd.url}`)\n"
-            if self.slskd_client
-            else ""
-        )
+        desktop_status = f"**Beeper Desktop:** `Enabled`\n" if self.beeper_desktop_client else ""
+        bluebubbles_status = f"**BlueBubbles:** `Enabled`\n" if self.bluebubbles_client else ""
+        aim_status = f"**AIM Phoenix:** `Enabled` (`{self.config.aim.screen_name}`)\n" if self.aim_client else ""
+        slskd_status = f"**Soulseek (SLSKD):** `Enabled` (`{self.config.slskd.url}`)\n" if self.slskd_client else ""
         email_status = (
-            f"**Email:** `Enabled` (`{len(self.config.email.accounts)} account(s)`)\n"
-            if self.email_client
-            else ""
+            f"**Email:** `Enabled` (`{len(self.config.email.accounts)} account(s)`)\n" if self.email_client else ""
         )
         await self.discord_client.send_status_message(
             embed=discord.Embed(
@@ -356,9 +324,7 @@ class BeeperDiscordBridge:
 
     # ---------------- Matrix -> Discord Relay ---------------- #
 
-    async def handle_matrix_room_discovered(
-        self, room_id: str, room: MatrixRoom, only_if_named: bool = True
-    ) -> bool:
+    async def handle_matrix_room_discovered(self, room_id: str, room: MatrixRoom, only_if_named: bool = True) -> bool:
         """Called when a room is discovered or joined in Matrix."""
         if not self.config.bridge.auto_create_channels:
             return False
@@ -367,16 +333,8 @@ class BeeperDiscordBridge:
 
         # Skip empty/unnamed rooms during discovery unless there are actual participants
         if only_if_named:
-            is_generic = (
-                room_name.lower().startswith("empty")
-                or "(" in room_name
-                and ")" in room_name
-            )
-            other_users = [
-                u
-                for u in room.users
-                if u != self.config.matrix.user_id and not u.startswith("@_")
-            ]
+            is_generic = room_name.lower().startswith("empty") or "(" in room_name and ")" in room_name
+            other_users = [u for u in room.users if u != self.config.matrix.user_id and not u.startswith("@_")]
             if is_generic and not other_users:
                 return False
 
@@ -388,9 +346,7 @@ class BeeperDiscordBridge:
                 raw_avatar = room.avatar_url()
             except Exception:
                 raw_avatar = None
-        avatar_url = (
-            self.matrix_client.mxc_to_http_url(raw_avatar) if raw_avatar else ""
-        )
+        avatar_url = self.matrix_client.mxc_to_http_url(raw_avatar) if raw_avatar else ""
 
         channel = await self.discord_client.get_or_create_channel_for_room(
             matrix_room_id=room_id,
@@ -401,9 +357,7 @@ class BeeperDiscordBridge:
         )
         return channel is not None
 
-    async def handle_matrix_message(
-        self, room: MatrixRoom, event: Any, is_self: bool = False
-    ):
+    async def handle_matrix_message(self, room: MatrixRoom, event: Any, is_self: bool = False):
         """Handle incoming Matrix message event and forward to Discord."""
         # Deduplication check
         if self.db.is_message_recorded(event.event_id):
@@ -435,12 +389,9 @@ class BeeperDiscordBridge:
                     room.room_id,
                 )
                 return
-            sender_name = (
-                self.discord_client.user_display_name or f"{sender_name} (You)"
-            )
-            avatar_url = (
-                self.discord_client.user_avatar_url
-                or self.matrix_client.get_sender_avatar_url(room, sender_id)
+            sender_name = self.discord_client.user_display_name or f"{sender_name} (You)"
+            avatar_url = self.discord_client.user_avatar_url or self.matrix_client.get_sender_avatar_url(
+                room, sender_id
             )
         else:
             avatar_url = self.matrix_client.get_sender_avatar_url(room, sender_id)
@@ -471,11 +422,7 @@ class BeeperDiscordBridge:
             # Extract encrypted media metadata if standard url is None
             if not media_url:
                 enc_file = getattr(event, "file", None)
-                if (
-                    not enc_file
-                    and hasattr(event, "source")
-                    and isinstance(event.source, dict)
-                ):
+                if not enc_file and hasattr(event, "source") and isinstance(event.source, dict):
                     enc_file = event.source.get("content", {}).get("file")
                 if enc_file and isinstance(enc_file, dict):
                     media_url = enc_file.get("url")
@@ -490,21 +437,13 @@ class BeeperDiscordBridge:
                     data, content_type = media_info
                     max_bytes = self.config.bridge.max_attachment_size_mb * 1024 * 1024
                     if len(data) <= max_bytes:
-                        filename = (
-                            getattr(event, "filename", None) or body_text or "image.png"
-                        )
+                        filename = getattr(event, "filename", None) or body_text or "image.png"
                         if "." not in filename:
-                            if "image" in content_type or isinstance(
-                                event, RoomMessageImage
-                            ):
+                            if "image" in content_type or isinstance(event, RoomMessageImage):
                                 filename = f"{filename}.png"
-                            elif "video" in content_type or isinstance(
-                                event, RoomMessageVideo
-                            ):
+                            elif "video" in content_type or isinstance(event, RoomMessageVideo):
                                 filename = f"{filename}.mp4"
-                            elif "audio" in content_type or isinstance(
-                                event, RoomMessageAudio
-                            ):
+                            elif "audio" in content_type or isinstance(event, RoomMessageAudio):
                                 filename = f"{filename}.ogg"
                         files_to_send.append((filename, data))
                     else:
@@ -537,9 +476,7 @@ class BeeperDiscordBridge:
     ):
         """Handle an incoming message from XMPP and relay to Discord."""
         if is_self:
-            if self.is_recent_discord_send(
-                room_jid, body
-            ) or self.is_recent_discord_send(f"xmpp:{room_jid}", body):
+            if self.is_recent_discord_send(room_jid, body) or self.is_recent_discord_send(f"xmpp:{room_jid}", body):
                 logger.debug(
                     "Suppressing XMPP self-echo for Discord message to %s",
                     room_jid,
@@ -594,9 +531,7 @@ class BeeperDiscordBridge:
             await self._apply_chat_title(channel, title_source.split("@")[0])
             self.db.update_room_activity(target_id, sender_name)
             if is_self:
-                sender_display = (
-                    self.discord_client.user_display_name or f"{sender_name} (You)"
-                )
+                sender_display = self.discord_client.user_display_name or f"{sender_name} (You)"
                 clean_avatar = self.discord_client.user_avatar_url or avatar_url
             else:
                 sender_display = sender_name
@@ -625,13 +560,9 @@ class BeeperDiscordBridge:
         is_group: bool = False,
     ):
         """Handle incoming MS Teams chat message and relay to Discord."""
-        is_self = bool(
-            sender_id and sender_id == getattr(self.teams_client, "user_id", "")
-        )
+        is_self = bool(sender_id and sender_id == getattr(self.teams_client, "user_id", ""))
         if is_self:
-            if self.is_recent_discord_send(
-                chat_id, body
-            ) or self.is_recent_discord_send(f"teams:{chat_id}", body):
+            if self.is_recent_discord_send(chat_id, body) or self.is_recent_discord_send(f"teams:{chat_id}", body):
                 logger.debug(
                     "Suppressing Teams self-echo for Discord message in %s",
                     chat_id,
@@ -675,9 +606,7 @@ class BeeperDiscordBridge:
             await self._apply_chat_title(channel, chat_name)
             self.db.update_room_activity(target_id, chat_name)
             if is_self:
-                sender_display = (
-                    self.discord_client.user_display_name or f"{sender_name} (You)"
-                )
+                sender_display = self.discord_client.user_display_name or f"{sender_name} (You)"
                 clean_avatar = self.discord_client.user_avatar_url or avatar_url
             else:
                 sender_display = sender_name
@@ -786,9 +715,7 @@ class BeeperDiscordBridge:
             await self._apply_chat_title(channel, chat_title)
             self.db.update_room_activity(target_id, chat_title)
             if is_self:
-                sender_display = (
-                    self.discord_client.user_display_name or f"{sender_name} (You)"
-                )
+                sender_display = self.discord_client.user_display_name or f"{sender_name} (You)"
                 clean_avatar = self.discord_client.user_avatar_url or avatar_url
             else:
                 sender_display = sender_name
@@ -869,9 +796,7 @@ class BeeperDiscordBridge:
             await self._apply_chat_title(channel, chat_title)
             self.db.update_room_activity(target_id, chat_title)
             if is_self:
-                sender_display = (
-                    self.discord_client.user_display_name or f"{sender_name} (You)"
-                )
+                sender_display = self.discord_client.user_display_name or f"{sender_name} (You)"
                 clean_avatar = self.discord_client.user_avatar_url or avatar_url
             else:
                 sender_display = sender_name
@@ -901,9 +826,7 @@ class BeeperDiscordBridge:
     ):
         """Handle an incoming iMessage tapback and mirror it as a Discord reaction
         on the message it was relayed as."""
-        if is_from_me and self.is_recent_bb_reaction_echo(
-            (chat_guid, target_msg_guid, tapback_name)
-        ):
+        if is_from_me and self.is_recent_bb_reaction_echo((chat_guid, target_msg_guid, tapback_name)):
             # This is just BlueBubbles echoing back a tapback we ourselves sent
             # from Discord a moment ago.
             return
@@ -941,9 +864,7 @@ class BeeperDiscordBridge:
         if not tapback_name:
             return
 
-        target_msg_guid = self.db.get_matrix_event_by_discord_message(
-            discord_message_id
-        )
+        target_msg_guid = self.db.get_matrix_event_by_discord_message(discord_message_id)
         if not target_msg_guid:
             return
 
@@ -1005,14 +926,9 @@ class BeeperDiscordBridge:
             await self._apply_chat_title(channel, sender_screen_name)
             self.db.update_room_activity(target_id, sender_screen_name)
             if is_self:
-                sender_display = (
-                    self.discord_client.user_display_name
-                    or f"{sender_screen_name} (You)"
-                )
+                sender_display = self.discord_client.user_display_name or f"{sender_screen_name} (You)"
             else:
-                sender_display = (
-                    f"{sender_screen_name} [Away]" if is_away else sender_screen_name
-                )
+                sender_display = f"{sender_screen_name} [Away]" if is_away else sender_screen_name
 
             avatar_url = "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cd/AOL_Instant_Messenger_%28running_man_logo%29.svg/512px-AOL_Instant_Messenger_%28running_man_logo%29.svg.png"
             await self.discord_client.relay_matrix_message_to_discord(
@@ -1025,9 +941,7 @@ class BeeperDiscordBridge:
                 silent=is_self,
             )
 
-    async def handle_aim_buddy_update(
-        self, screen_name: str, online: bool, is_away: bool
-    ):
+    async def handle_aim_buddy_update(self, screen_name: str, online: bool, is_away: bool):
         """Handle status notifications for AIM buddies."""
         logger.debug(
             "AIM buddy update: %s (online=%s, away=%s)",
@@ -1076,10 +990,7 @@ class BeeperDiscordBridge:
         if not channel:
             clean_name = self.discord_client.clean_channel_name(chat_title)
             category = self.config.slskd.category_name
-            topic = (
-                f"Soulseek {'room' if is_room else 'chat'} with"
-                f" {chat_title.lstrip('#')}"
-            )
+            topic = f"Soulseek {'room' if is_room else 'chat'} with {chat_title.lstrip('#')}"
 
             channel = await self.discord_client.get_or_create_channel(
                 channel_name=clean_name,
@@ -1101,9 +1012,7 @@ class BeeperDiscordBridge:
             await self._apply_chat_title(channel, chat_title)
             self.db.update_room_activity(target_id, chat_title)
             if is_self:
-                sender_display = (
-                    self.discord_client.user_display_name or f"{sender_name} (You)"
-                )
+                sender_display = self.discord_client.user_display_name or f"{sender_name} (You)"
             else:
                 sender_display = sender_name
 
@@ -1185,9 +1094,7 @@ class BeeperDiscordBridge:
                     await ch.edit(name=clean_name, reason="Remove xmpp- prefix")
                     logger.info("Renamed channel #%s to #%s", ch.name, clean_name)
                 except Exception as exc:
-                    logger.warning(
-                        "Could not rename channel %s (%s): %s", ch.name, ch.id, exc
-                    )
+                    logger.warning("Could not rename channel %s (%s): %s", ch.name, ch.id, exc)
 
     async def handle_teams_auth_prompt(self, uri: str, code: str, message: str):
         """Send device code prompt to Discord status channel."""
@@ -1205,9 +1112,7 @@ class BeeperDiscordBridge:
 
     # ---------------- Discord -> Matrix/XMPP/Teams/Beeper/BlueBubbles/AIM Relay ---------------- #
 
-    async def handle_discord_message(
-        self, message: discord.Message, matrix_room_id: str
-    ):
+    async def handle_discord_message(self, message: discord.Message, matrix_room_id: str):
         """Handle user message in Discord and send to Matrix, XMPP, Teams, Beeper Desktop, BlueBubbles, or AIM."""
         self.db.update_room_activity(matrix_room_id)
         if message.content:
@@ -1218,10 +1123,7 @@ class BeeperDiscordBridge:
             if self.aim_client and message.content:
                 target_sn = matrix_room_id[4:]
                 norm_sn = target_sn.lower().replace(" ", "")
-                orig_sn = (
-                    self.aim_client.buddies.get(norm_sn, {}).get("screen_name")
-                    or target_sn
-                )
+                orig_sn = self.aim_client.buddies.get(norm_sn, {}).get("screen_name") or target_sn
                 success = await self.aim_client.send_im(
                     recipient=orig_sn,
                     text=message.content,
@@ -1297,15 +1199,9 @@ class BeeperDiscordBridge:
             return
 
         # Handle Beeper Desktop destination
-        if matrix_room_id.startswith("beeper:") or (
-            self.beeper_desktop_client and matrix_room_id.startswith("!")
-        ):
+        if matrix_room_id.startswith("beeper:") or (self.beeper_desktop_client and matrix_room_id.startswith("!")):
             if self.beeper_desktop_client and message.content:
-                target_chat_id = (
-                    matrix_room_id[7:]
-                    if matrix_room_id.startswith("beeper:")
-                    else matrix_room_id
-                )
+                target_chat_id = matrix_room_id[7:] if matrix_room_id.startswith("beeper:") else matrix_room_id
                 res = await self.beeper_desktop_client.send_chat_message(
                     chat_id=target_chat_id,
                     text=message.content,
@@ -1435,9 +1331,7 @@ class BeeperDiscordBridge:
                     channel = self.discord_client.get_channel(channel_id)
                     if channel is None:
                         try:
-                            channel = await self.discord_client.fetch_channel(
-                                channel_id
-                            )
+                            channel = await self.discord_client.fetch_channel(channel_id)
                         except discord.NotFound:
                             channel = None
                         except Exception as exc:
@@ -1453,9 +1347,7 @@ class BeeperDiscordBridge:
                                 reason=f"Bridge inactive for {self.config.bridge.channel_inactivity_ttl_hours} hours"
                             )
                         except Exception as exc:
-                            logger.warning(
-                                "Could not delete stale channel %s: %s", channel_id, exc
-                            )
+                            logger.warning("Could not delete stale channel %s: %s", channel_id, exc)
                             continue
                     self.discord_client._webhook_cache.pop(channel_id, None)
                     self.db.delete_channel_state(mapping["matrix_room_id"], channel_id)
@@ -1476,9 +1368,7 @@ class BeeperDiscordBridge:
         rooms = self.matrix_client.client.rooms
         count = 0
         for room_id, room in rooms.items():
-            created = await self.handle_matrix_room_discovered(
-                room_id, room, only_if_named=True
-            )
+            created = await self.handle_matrix_room_discovered(room_id, room, only_if_named=True)
             if created:
                 count += 1
                 # Small delay to avoid Discord rate limit bursts

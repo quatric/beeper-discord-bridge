@@ -63,9 +63,7 @@ def clean_teams_html(raw_html: str) -> str:
         for anchor in soup.find_all("a"):
             label = anchor.get_text(" ", strip=True)
             href = anchor.get("href", "")
-            anchor.replace_with(
-                f"{label} ({href})" if href and href != label else label or href
-            )
+            anchor.replace_with(f"{label} ({href})" if href and href != label else label or href)
         for br in soup.find_all("br"):
             br.replace_with("\n")
         for block in soup.find_all(["p", "div", "li"]):
@@ -78,9 +76,7 @@ def clean_teams_html(raw_html: str) -> str:
         cleaned = cleaned.replace("\xa0", " ").replace("&nbsp;", " ")
         # Clean redundant empty lines
         cleaned = re.sub(r"\n{3,}", "\n\n", cleaned)
-        return discord.utils.escape_markdown(
-            cleaned.strip(), as_needed=False, ignore_links=True
-        )
+        return discord.utils.escape_markdown(cleaned.strip(), as_needed=False, ignore_links=True)
     except Exception as e:
         logger.debug("Error in clean_teams_html: %s", e)
         # Fallback basic cleaner
@@ -89,9 +85,7 @@ def clean_teams_html(raw_html: str) -> str:
         clean = re.sub(r"</p>", "\n", clean, flags=re.IGNORECASE)
         clean = re.sub(r"</div>", "\n", clean, flags=re.IGNORECASE)
         clean = re.sub(r"<[^>]+>", "", clean)
-        return discord.utils.escape_markdown(
-            clean.strip(), as_needed=False, ignore_links=True
-        )
+        return discord.utils.escape_markdown(clean.strip(), as_needed=False, ignore_links=True)
 
 
 def _valid_display_name(value: Any) -> str:
@@ -168,12 +162,7 @@ class TeamsBridgeClient:
                 aud = str(payload.get("aud", ""))
                 self._is_ic3 = "ic3" in aud or "office.com" in aud or "teams" in aud
                 self.token_expires_at = float(payload.get("exp", time.time() + 86400))
-                self.my_user_id = (
-                    payload.get("oid")
-                    or payload.get("sub")
-                    or payload.get("puid")
-                    or self.my_user_id
-                )
+                self.my_user_id = payload.get("oid") or payload.get("sub") or payload.get("puid") or self.my_user_id
                 self.my_display_name = (
                     payload.get("name")
                     or payload.get("preferred_username")
@@ -221,9 +210,7 @@ class TeamsBridgeClient:
     async def initiate_device_code_login(self) -> Dict[str, Any]:
         """Request a device login code from Microsoft."""
         session = await self._ensure_session()
-        url = (
-            f"https://login.microsoftonline.com/{self.tenant_id}/oauth2/v2.0/devicecode"
-        )
+        url = f"https://login.microsoftonline.com/{self.tenant_id}/oauth2/v2.0/devicecode"
         data = {
             "client_id": self.client_id,
             "scope": SCOPES,
@@ -253,9 +240,7 @@ class TeamsBridgeClient:
                 logger.error("Failed to initiate Microsoft device code flow: %s", res)
                 raise RuntimeError(f"Device code request failed: {res}")
 
-    async def poll_device_code_token(
-        self, device_code: str, interval: int = 5, expires_in: int = 900
-    ) -> bool:
+    async def poll_device_code_token(self, device_code: str, interval: int = 5, expires_in: int = 900) -> bool:
         """Poll Microsoft OAuth endpoint until user completes login in browser."""
         session = await self._ensure_session()
         url = f"https://login.microsoftonline.com/{self.tenant_id}/oauth2/v2.0/token"
@@ -343,16 +328,12 @@ class TeamsBridgeClient:
             try:
                 from .teams_browser_auth import refresh_teams_token_headless
 
-                new_token = await refresh_teams_token_headless(
-                    user_data_dir=browser_profile
-                )
+                new_token = await refresh_teams_token_headless(user_data_dir=browser_profile)
                 if new_token:
                     self.access_token = new_token
                     self._inspect_token(new_token)
                     self._save_tokens_to_db()
-                    logger.info(
-                        "Successfully renewed Teams access token via headless browser session!"
-                    )
+                    logger.info("Successfully renewed Teams access token via headless browser session!")
                     return self.access_token
             except Exception as e:
                 logger.error("Headless browser token renewal failed: %s", e)
@@ -381,15 +362,9 @@ class TeamsBridgeClient:
                     if resp.status == 200:
                         data = await resp.json()
                         convs = data.get("conversations", [])
-                        return [
-                            c
-                            for c in convs
-                            if c.get("id") and not str(c.get("id")).startswith("48:")
-                        ]
+                        return [c for c in convs if c.get("id") and not str(c.get("id")).startswith("48:")]
                     else:
-                        logger.warning(
-                            "Failed to list IC3 Teams chats: HTTP %d", resp.status
-                        )
+                        logger.warning("Failed to list IC3 Teams chats: HTTP %d", resp.status)
                         return []
             except Exception as e:
                 logger.error("Error listing IC3 Teams chats: %s", e)
@@ -402,17 +377,13 @@ class TeamsBridgeClient:
                         data = await resp.json()
                         return data.get("value", [])
                     else:
-                        logger.warning(
-                            "Failed to list Graph Teams chats: HTTP %d", resp.status
-                        )
+                        logger.warning("Failed to list Graph Teams chats: HTTP %d", resp.status)
                         return []
             except Exception as e:
                 logger.error("Error listing Graph Teams chats: %s", e)
                 return []
 
-    async def list_chat_messages(
-        self, chat_id: str, top: int = 10
-    ) -> List[Dict[str, Any]]:
+    async def list_chat_messages(self, chat_id: str, top: int = 10) -> List[Dict[str, Any]]:
         """List latest messages in a chat."""
         token = await self.get_valid_token()
         if not token:
@@ -457,9 +428,7 @@ class TeamsBridgeClient:
                         )
                         return []
             except Exception as e:
-                logger.error(
-                    "Error fetching Graph Teams messages for %s: %s", chat_id, e
-                )
+                logger.error("Error fetching Graph Teams messages for %s: %s", chat_id, e)
                 return []
 
     async def send_chat_message(self, chat_id: str, content: str) -> Optional[str]:
@@ -490,9 +459,7 @@ class TeamsBridgeClient:
                 async with session.post(url, headers=headers, json=payload) as resp:
                     if resp.status in (200, 201):
                         data = await resp.json()
-                        msg_id = data.get("OriginalArrivalTime") or str(
-                            int(time.time() * 1000)
-                        )
+                        msg_id = data.get("OriginalArrivalTime") or str(int(time.time() * 1000))
                         logger.info(
                             "Sent message to IC3 Teams chat %s: %s",
                             chat_id,
@@ -569,9 +536,7 @@ class TeamsBridgeClient:
 
         self.is_running = True
         self._sync_task = asyncio.create_task(self._sync_forever())
-        logger.info(
-            "Microsoft Teams chat sync loop started (User: %s)", self.my_display_name
-        )
+        logger.info("Microsoft Teams chat sync loop started (User: %s)", self.my_display_name)
 
     async def stop(self):
         """Stop Teams bridge client."""
@@ -631,9 +596,7 @@ class TeamsBridgeClient:
                             chat_title = self._known_chat_titles[chat_id]
                         else:
                             stable_id = re.sub(r"[^A-Za-z0-9]", "", chat_id)[-8:]
-                            chat_title = (
-                                f"Teams Chat {stable_id}" if stable_id else "Teams Chat"
-                            )
+                            chat_title = f"Teams Chat {stable_id}" if stable_id else "Teams Chat"
 
                         # Fetch recent messages
                         messages = await self.list_chat_messages(chat_id, top=10)
@@ -641,23 +604,15 @@ class TeamsBridgeClient:
                         # In 1-on-1 chats, determine other participant's name from message history
                         if not topic and chat_id not in self._known_chat_titles:
                             for m in messages:
-                                sender_id, name = (
-                                    _ic3_sender(m) if self._is_ic3 else ("", "")
-                                )
+                                sender_id, name = _ic3_sender(m) if self._is_ic3 else ("", "")
                                 from_val = m.get("from")
                                 if not name and isinstance(from_val, dict):
-                                    name = _valid_display_name(
-                                        from_val.get("user", {}).get("displayName")
-                                    )
+                                    name = _valid_display_name(from_val.get("user", {}).get("displayName"))
                                 if (
                                     name
                                     and name != "Teams User"
-                                    and name.lower()
-                                    != (self.my_display_name or "").lower()
-                                    and not (
-                                        self.my_user_id
-                                        and self.my_user_id.lower() in sender_id.lower()
-                                    )
+                                    and name.lower() != (self.my_display_name or "").lower()
+                                    and not (self.my_user_id and self.my_user_id.lower() in sender_id.lower())
                                 ):
                                     chat_title = name
                                     self._known_chat_titles[chat_id] = name
@@ -668,8 +623,7 @@ class TeamsBridgeClient:
                             # IC3 messages contain sequenceId or composetime
                             messages = sorted(
                                 messages,
-                                key=lambda m: m.get("sequenceId")
-                                or str(m.get("composetime", "")),
+                                key=lambda m: m.get("sequenceId") or str(m.get("composetime", "")),
                             )
                         else:
                             messages = sorted(
@@ -687,12 +641,8 @@ class TeamsBridgeClient:
                                 continue
 
                             client_message_id = str(msg.get("clientmessageid") or "")
-                            if client_message_id and self.db.is_outgoing_tx(
-                                client_message_id
-                            ):
-                                self.db.record_message(
-                                    msg_id, 0, 0, self.my_user_id or ""
-                                )
+                            if client_message_id and self.db.is_outgoing_tx(client_message_id):
+                                self.db.record_message(msg_id, 0, 0, self.my_user_id or "")
                                 continue
 
                             # Extract sender, text, and metadata
@@ -709,11 +659,8 @@ class TeamsBridgeClient:
                                 raw_content = msg.get("content", "")
                                 body_text = clean_teams_html(raw_content)
                                 is_self = (
-                                    sender_name.lower()
-                                    == (self.my_display_name or "").lower()
-                                    or (
-                                        self.my_user_id and self.my_user_id in sender_id
-                                    )
+                                    sender_name.lower() == (self.my_display_name or "").lower()
+                                    or (self.my_user_id and self.my_user_id in sender_id)
                                     or bool(msg.get("isfromme") or msg.get("isFromMe"))
                                 )
                             else:
@@ -726,8 +673,7 @@ class TeamsBridgeClient:
                                 body_text = clean_teams_html(raw_content)
                                 is_self = (
                                     sender_id == self.my_user_id
-                                    or sender_name.lower()
-                                    == (self.my_display_name or "").lower()
+                                    or sender_name.lower() == (self.my_display_name or "").lower()
                                 )
 
                             if not body_text:

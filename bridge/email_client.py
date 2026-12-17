@@ -78,12 +78,8 @@ class EmailBridgeClient:
             return
         self.is_running = True
         for account in self.config.accounts:
-            self._tasks.append(
-                asyncio.create_task(self._poll_account_forever(account))
-            )
-        logger.info(
-            "Email bridge started for %d account(s)", len(self.config.accounts)
-        )
+            self._tasks.append(asyncio.create_task(self._poll_account_forever(account)))
+        logger.info("Email bridge started for %d account(s)", len(self.config.accounts))
 
     async def stop(self):
         self.is_running = False
@@ -109,14 +105,10 @@ class EmailBridgeClient:
             except asyncio.CancelledError:
                 break
             except Exception as e:
-                logger.error(
-                    "Error polling mailbox %s: %s", account.address, e, exc_info=True
-                )
+                logger.error("Error polling mailbox %s: %s", account.address, e, exc_info=True)
             await asyncio.sleep(poll_interval)
 
-    def _poll_once(
-        self, account: EmailAccount, cursor_key: str, loop: asyncio.AbstractEventLoop
-    ):
+    def _poll_once(self, account: EmailAccount, cursor_key: str, loop: asyncio.AbstractEventLoop):
         """Blocking IMAP poll for one account; run via asyncio.to_thread."""
         last_uid_raw = self.db.get_value(cursor_key)
         last_uid = int(last_uid_raw) if last_uid_raw else 0
@@ -150,9 +142,7 @@ class EmailBridgeClient:
                     raw = msg_data[0][1]
                     msg = email.message_from_bytes(raw)
                     subject = _decode_header_value(msg.get("Subject")) or "(no subject)"
-                    sender_name, sender_addr = parseaddr(
-                        _decode_header_value(msg.get("From"))
-                    )
+                    sender_name, sender_addr = parseaddr(_decode_header_value(msg.get("From")))
                     sender_display = sender_name or sender_addr or "Unknown sender"
                     body = _extract_plain_body(msg)
 

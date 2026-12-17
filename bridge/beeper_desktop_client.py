@@ -75,11 +75,7 @@ class BeeperDesktopBridgeClient:
             accounts = await self.client.accounts.list()
             account_names = [
                 f"{getattr(a, 'network', '')} ({getattr(a, 'account_id', '')})"
-                for a in (
-                    accounts
-                    if isinstance(accounts, list)
-                    else getattr(accounts, "items", [])
-                )
+                for a in (accounts if isinstance(accounts, list) else getattr(accounts, "items", []))
             ]
             logger.info(
                 "✅ Connected to Beeper Desktop API! Connected accounts: %s",
@@ -104,9 +100,7 @@ class BeeperDesktopBridgeClient:
             await self.client.close()
         logger.info("Beeper Desktop client stopped.")
 
-    async def download_attachment(
-        self, attachment: Attachment
-    ) -> Optional[Tuple[str, bytes]]:
+    async def download_attachment(self, attachment: Attachment) -> Optional[Tuple[str, bytes]]:
         """Download attachment bytes from Beeper Desktop."""
         try:
             # 1. If src_url points to a local file or HTTP URL
@@ -117,11 +111,7 @@ class BeeperDesktopBridgeClient:
                     if os.path.exists(file_path):
                         with open(file_path, "rb") as f:
                             data = f.read()
-                        fname = (
-                            attachment.file_name
-                            or os.path.basename(file_path)
-                            or "image.png"
-                        )
+                        fname = attachment.file_name or os.path.basename(file_path) or "image.png"
                         return fname, data
                 elif src.startswith("http://") or src.startswith("https://"):
                     async with aiohttp.ClientSession() as sess:
@@ -142,11 +132,7 @@ class BeeperDesktopBridgeClient:
                     if os.path.exists(local_src):
                         with open(local_src, "rb") as f:
                             data = f.read()
-                        fname = (
-                            attachment.file_name
-                            or os.path.basename(local_src)
-                            or "image.png"
-                        )
+                        fname = attachment.file_name or os.path.basename(local_src) or "image.png"
                         return fname, data
         except Exception as e:
             logger.debug("Error downloading Beeper Desktop attachment: %s", e)
@@ -175,9 +161,7 @@ class BeeperDesktopBridgeClient:
 
         try:
             chats_page = await self.client.chats.list()
-            chats: List[Chat] = (
-                chats_page.items if hasattr(chats_page, "items") else list(chats_page)
-            )
+            chats: List[Chat] = chats_page.items if hasattr(chats_page, "items") else list(chats_page)
         except Exception as e:
             logger.warning("Could not list Beeper chats: %s", e)
             return
@@ -194,17 +178,13 @@ class BeeperDesktopBridgeClient:
             # Fetch recent messages for this chat
             try:
                 msgs_page = await self.client.messages.list(chat_id=chat_id)
-                messages: List[Message] = (
-                    msgs_page.items if hasattr(msgs_page, "items") else list(msgs_page)
-                )
+                messages: List[Message] = msgs_page.items if hasattr(msgs_page, "items") else list(msgs_page)
             except Exception as e:
                 logger.debug("Could not fetch messages for chat %s: %s", chat_id, e)
                 continue
 
             # Sort ascending by sort_key or timestamp
-            messages = sorted(
-                messages, key=lambda m: m.sort_key or str(m.timestamp or "")
-            )
+            messages = sorted(messages, key=lambda m: m.sort_key or str(m.timestamp or ""))
 
             for msg in messages:
                 msg_id = msg.id
@@ -225,18 +205,14 @@ class BeeperDesktopBridgeClient:
                     continue
 
                 # Relay to Discord callback
-                sender_name = msg.sender_name or (
-                    "You" if msg.is_sender else (chat.title or "Unknown")
-                )
+                sender_name = msg.sender_name or ("You" if msg.is_sender else (chat.title or "Unknown"))
                 text = msg.text or ""
 
                 resolved_avatar = avatar_url
                 if not (resolved_avatar and str(resolved_avatar).startswith("http")):
                     color = NETWORK_COLORS.get(network.lower(), "39D9B7")
                     encoded_name = urllib.parse.quote(sender_name.replace(" (You)", ""))
-                    resolved_avatar = (
-                        f"https://ui-avatars.com/api/{encoded_name}/256/{color}/ffffff"
-                    )
+                    resolved_avatar = f"https://ui-avatars.com/api/{encoded_name}/256/{color}/ffffff"
 
                 files_to_send: List[Tuple[str, bytes]] = []
                 if msg.attachments:
@@ -261,9 +237,7 @@ class BeeperDesktopBridgeClient:
                             is_self=bool(msg.is_sender),
                         )
                     except Exception as e:
-                        logger.error(
-                            "Error dispatching Beeper message to Discord: %s", e
-                        )
+                        logger.error("Error dispatching Beeper message to Discord: %s", e)
 
                 self.db.record_message(
                     matrix_event_id=msg_id,
@@ -280,10 +254,7 @@ class BeeperDesktopBridgeClient:
 
         try:
             res = await self.client.messages.send(chat_id=chat_id, text=text)
-            msg_id = (
-                getattr(res, "id", None)
-                or f"sent_{datetime.now(timezone.utc).timestamp()}"
-            )
+            msg_id = getattr(res, "id", None) or f"sent_{datetime.now(timezone.utc).timestamp()}"
             logger.info("Sent message to Beeper chat %s: %s", chat_id, text[:50])
             return msg_id
         except Exception as e:

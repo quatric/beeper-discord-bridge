@@ -57,9 +57,7 @@ class MatrixBridgeClient:
         self._media_session: Optional[aiohttp.ClientSession] = None
         self.initial_sync_event = asyncio.Event()
         self._initial_sync_complete = False
-        self._pending_megolm_events: Dict[str, List[Tuple[MatrixRoom, MegolmEvent]]] = (
-            {}
-        )
+        self._pending_megolm_events: Dict[str, List[Tuple[MatrixRoom, MegolmEvent]]] = {}
 
     def _ensure_store_path(self):
         Path(self.config.store_path).mkdir(parents=True, exist_ok=True)
@@ -127,9 +125,7 @@ class MatrixBridgeClient:
             await asyncio.wait_for(self.initial_sync_event.wait(), timeout=timeout)
             return True
         except asyncio.TimeoutError:
-            logger.warning(
-                "Timed out waiting for initial Matrix sync after %ss", timeout
-            )
+            logger.warning("Timed out waiting for initial Matrix sync after %ss", timeout)
             return False
 
     async def stop(self):
@@ -197,9 +193,7 @@ class MatrixBridgeClient:
         """Handle incoming Matrix message events."""
         is_self = event.sender == self.config.user_id
         if is_self and not self.config.sync_self_messages:
-            logger.debug(
-                "Skipping self-message %s in room %s", event.event_id, room.room_id
-            )
+            logger.debug("Skipping self-message %s in room %s", event.event_id, room.room_id)
             return
 
         if self.on_message_callback:
@@ -253,9 +247,7 @@ class MatrixBridgeClient:
                     room.room_id,
                 )
         except LocalProtocolError:
-            logger.debug(
-                "Room key request already active for session %s", event.session_id
-            )
+            logger.debug("Room key request already active for session %s", event.session_id)
         except Exception as e:
             logger.warning(
                 "Could not request room key for encrypted event %s: %s",
@@ -278,9 +270,7 @@ class MatrixBridgeClient:
                     encrypted_event.event_id,
                     e,
                 )
-                self._pending_megolm_events.setdefault(event.session_id, []).append(
-                    (room, encrypted_event)
-                )
+                self._pending_megolm_events.setdefault(event.session_id, []).append((room, encrypted_event))
                 continue
 
             logger.info(
@@ -298,11 +288,7 @@ class MatrixBridgeClient:
                 mxc_url = mxc_url()
             except Exception:
                 return None
-        if (
-            not mxc_url
-            or not isinstance(mxc_url, str)
-            or not mxc_url.startswith("mxc://")
-        ):
+        if not mxc_url or not isinstance(mxc_url, str) or not mxc_url.startswith("mxc://"):
             return None
         parts = mxc_url[6:].split("/", 1)
         if len(parts) != 2:
@@ -330,9 +316,7 @@ class MatrixBridgeClient:
             async with self._media_session.get(http_url, headers=headers) as resp:
                 if resp.status == 200:
                     data = await resp.read()
-                    content_type = resp.headers.get(
-                        "Content-Type", "application/octet-stream"
-                    )
+                    content_type = resp.headers.get("Content-Type", "application/octet-stream")
 
                     # Decrypt if encryption info is provided
                     if encryption_info:
@@ -351,9 +335,7 @@ class MatrixBridgeClient:
 
                     return data, content_type
                 else:
-                    logger.warning(
-                        "Failed downloading media %s: HTTP %d", http_url, resp.status
-                    )
+                    logger.warning("Failed downloading media %s: HTTP %d", http_url, resp.status)
                     return None
         except Exception as e:
             logger.error("Error downloading media %s: %s", http_url, e)
@@ -401,11 +383,7 @@ class MatrixBridgeClient:
 
     def get_room_display_name(self, room: MatrixRoom) -> str:
         """Get a clean display name for a Matrix room."""
-        named = (
-            room.named_room_name()
-            if callable(getattr(room, "named_room_name", None))
-            else None
-        )
+        named = room.named_room_name() if callable(getattr(room, "named_room_name", None)) else None
         if named:
             return named.strip()
         if room.name and room.name.lower() not in ("empty room", "empty_room"):
@@ -418,9 +396,7 @@ class MatrixBridgeClient:
 
         # Generate name from other participants
         other_users = [
-            room.user_name(u) or u
-            for u in room.users
-            if u != self.config.user_id and not u.startswith("@_")
+            room.user_name(u) or u for u in room.users if u != self.config.user_id and not u.startswith("@_")
         ]
         if other_users:
             return ", ".join(other_users[:3])
@@ -482,9 +458,7 @@ class MatrixBridgeClient:
                 content=content,
             )
             if isinstance(resp, RoomSendResponse):
-                logger.debug(
-                    "Sent message to %s (event_id: %s)", room_id, resp.event_id
-                )
+                logger.debug("Sent message to %s (event_id: %s)", room_id, resp.event_id)
                 return resp.event_id
             else:
                 logger.error("Failed sending message to %s: %s", room_id, resp)
@@ -581,8 +555,6 @@ class MatrixBridgeClient:
         if not self.client:
             return
         try:
-            await self.client.room_read_markers(
-                room_id, fully_read_event=event_id, read_event=event_id
-            )
+            await self.client.room_read_markers(room_id, fully_read_event=event_id, read_event=event_id)
         except Exception as e:
             logger.debug("Failed sending read receipt to %s: %s", room_id, e)

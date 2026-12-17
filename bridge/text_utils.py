@@ -42,9 +42,7 @@ def strip_html_to_discord_text(raw: str) -> str:
         for anchor in soup.find_all("a"):
             label = anchor.get_text(" ", strip=True)
             href = anchor.get("href", "")
-            anchor.replace_with(
-                f"{label} ({href})" if href and href != label else label or href
-            )
+            anchor.replace_with(f"{label} ({href})" if href and href != label else label or href)
 
         for br in soup.find_all("br"):
             br.replace_with("\n")

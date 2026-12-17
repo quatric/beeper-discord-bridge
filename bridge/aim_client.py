@@ -72,10 +72,7 @@ class AIMBridgeClient:
         return struct.pack("!HH", t, len(val)) + val
 
     def _flap(self, channel: int, payload: bytes) -> bytes:
-        return (
-            struct.pack("!BBHH", 0x2A, channel, self._next_seq(), len(payload))
-            + payload
-        )
+        return struct.pack("!BBHH", 0x2A, channel, self._next_seq(), len(payload)) + payload
 
     def _snac(
         self,
@@ -175,9 +172,7 @@ class AIMBridgeClient:
             self.config.port,
             self.config.screen_name,
         )
-        r_auth, w_auth = await asyncio.open_connection(
-            self.config.server, self.config.port
-        )
+        r_auth, w_auth = await asyncio.open_connection(self.config.server, self.config.port)
         self._reader = r_auth
         self._writer = w_auth
         self._seq = 1
@@ -209,9 +204,7 @@ class AIMBridgeClient:
         ch, seq, p = await self._read_flap()
 
         # Compute MD5 password hash
-        md5_hash = hashlib.md5(
-            self.config.password.encode("latin1") + b"AOL Instant Messenger (SM)"
-        ).digest()
+        md5_hash = hashlib.md5(self.config.password.encode("latin1") + b"AOL Instant Messenger (SM)").digest()
 
         # Send Signon Request: SNAC (0x0017, 0x0002)
         tlvs = bytearray()
@@ -243,9 +236,7 @@ class AIMBridgeClient:
         if 0x0005 not in auth_tlvs or 0x0006 not in auth_tlvs:
             err_code = auth_tlvs.get(0x0008, b"\x00\x00")
             err_url = auth_tlvs.get(0x0004, b"").decode("latin1", "replace")
-            raise ConnectionError(
-                f"AIM Auth failed: error={err_code.hex()} url={err_url}"
-            )
+            raise ConnectionError(f"AIM Auth failed: error={err_code.hex()} url={err_url}")
 
         bos_server = auth_tlvs[0x0005].decode("latin1")
         cookie = auth_tlvs[0x0006]
@@ -294,9 +285,7 @@ class AIMBridgeClient:
         await w_bos.drain()
 
         # Request SSI (Buddy list) SNAC (0x0013, 0x0004)
-        w_bos.write(
-            self._flap(2, self._snac(0x0013, 0x0004, 0, struct.pack("!II", 0, 0)))
-        )
+        w_bos.write(self._flap(2, self._snac(0x0013, 0x0004, 0, struct.pack("!II", 0, 0))))
         await w_bos.drain()
 
         # Send Client Ready SNAC (0x0001, 0x001E)
@@ -377,9 +366,7 @@ class AIMBridgeClient:
                 logger.warning("AIM keepalive ping failed: %s", e)
                 break
 
-    async def _handle_snac(
-        self, family: int, subtype: int, flags: int, req_id: int, data: bytes
-    ):
+    async def _handle_snac(self, family: int, subtype: int, flags: int, req_id: int, data: bytes):
         """Route incoming SNAC packets by foodgroup and subtype."""
         # 1. ICBM (Instant Messaging) Foodgroup 0x0004
         if family == 0x0004:
@@ -424,9 +411,7 @@ class AIMBridgeClient:
         if len(data) >= 1:
             sn_len = data[0]
             if len(data) >= 1 + sn_len:
-                self.formatted_screen_name = data[1 : 1 + sn_len].decode(
-                    "latin1", "replace"
-                )
+                self.formatted_screen_name = data[1 : 1 + sn_len].decode("latin1", "replace")
 
     def _handle_ssi_response(self, data: bytes):
         """Parse buddy list items from SSI response."""
@@ -443,9 +428,7 @@ class AIMBridgeClient:
             s_idx += name_len
             if s_idx + 8 > len(data):
                 break
-            group_id, item_id, item_type, tlv_len = struct.unpack(
-                "!HHHH", data[s_idx : s_idx + 8]
-            )
+            group_id, item_id, item_type, tlv_len = struct.unpack("!HHHH", data[s_idx : s_idx + 8])
             s_idx += 8 + tlv_len
             if item_type == 0x0000 and item_name:  # Buddy item
                 norm_sn = item_name.lower().replace(" ", "")
@@ -487,9 +470,7 @@ class AIMBridgeClient:
             idle_time,
         )
         if self.on_buddy_update:
-            asyncio.create_task(
-                self.on_buddy_update(screen_name=buddy_sn, online=True, is_away=is_away)
-            )
+            asyncio.create_task(self.on_buddy_update(screen_name=buddy_sn, online=True, is_away=is_away))
 
     def _handle_buddy_departure(self, data: bytes):
         """Handle buddy signing off."""
@@ -502,9 +483,7 @@ class AIMBridgeClient:
             self.buddies[norm_sn]["online"] = False
         logger.info("AIM Buddy Offline: %s", buddy_sn)
         if self.on_buddy_update:
-            asyncio.create_task(
-                self.on_buddy_update(screen_name=buddy_sn, online=False, is_away=False)
-            )
+            asyncio.create_task(self.on_buddy_update(screen_name=buddy_sn, online=False, is_away=False))
 
     async def _handle_incoming_im(self, payload: bytes):
         """Parse incoming ICBM instant message packet."""
@@ -516,9 +495,7 @@ class AIMBridgeClient:
         offset = 11
         sender_sn = payload[offset : offset + sn_len].decode("latin1", "replace")
         offset += sn_len
-        warning_level, num_sender_tlvs = struct.unpack(
-            "!HH", payload[offset : offset + 4]
-        )
+        warning_level, num_sender_tlvs = struct.unpack("!HH", payload[offset : offset + 4])
         offset += 4
 
         # Skip sender user info TLVs
@@ -619,10 +596,7 @@ class AIMBridgeClient:
                 raw_bytes = html_body.encode("utf-16-be")
                 charset = 0x0002
 
-            tlv_0101 = (
-                struct.pack("!HHHH", 0x0101, len(raw_bytes) + 4, charset, 0x0000)
-                + raw_bytes
-            )
+            tlv_0101 = struct.pack("!HHHH", 0x0101, len(raw_bytes) + 4, charset, 0x0000) + raw_bytes
             tlv_0501 = struct.pack("!HHBBBB", 0x0501, 4, 0x01, 0x01, 0x01, 0x01)
             msg_block = tlv_0501 + tlv_0101
 
@@ -630,14 +604,7 @@ class AIMBridgeClient:
             tlv_0003 = struct.pack("!HH", 0x0003, 0)
             tlv_0006 = struct.pack("!HH", 0x0006, 0)
 
-            icbm_payload = (
-                cookie
-                + struct.pack("!H", channel)
-                + recip_header
-                + tlv_0002
-                + tlv_0003
-                + tlv_0006
-            )
+            icbm_payload = cookie + struct.pack("!H", channel) + recip_header + tlv_0002 + tlv_0003 + tlv_0006
 
             # Send SNAC (0x0004, 0x0006) - Outgoing IM
             packet = self._flap(2, self._snac(0x0004, 0x0006, 0, icbm_payload))
@@ -656,11 +623,7 @@ class AIMBridgeClient:
         try:
             tlvs = bytearray()
             if away_text:
-                away_html = (
-                    f"<HTML><BODY>{html.escape(away_text)}</BODY></HTML>".encode(
-                        "latin1", "replace"
-                    )
-                )
+                away_html = f"<HTML><BODY>{html.escape(away_text)}</BODY></HTML>".encode("latin1", "replace")
                 tlvs += self._tlv(0x0003, away_html)
                 tlvs += self._tlv(0x0004, b'text/aolrtf; charset="us-ascii"')
             else:

@@ -234,9 +234,7 @@ class XMPPBridgeClient(slixmpp.ClientXMPP):
         bare_jid = jid_str.split("/")[0].lower()
         jid_hash = hashlib.md5(bare_jid.encode("utf-8")).hexdigest()
         encoded_name = urllib.parse.quote(display_name)
-        fallback_url = urllib.parse.quote(
-            f"https://ui-avatars.com/api/{encoded_name}/256/39D9B7/ffffff"
-        )
+        fallback_url = urllib.parse.quote(f"https://ui-avatars.com/api/{encoded_name}/256/39D9B7/ffffff")
         return f"https://seccdn.libravatar.org/avatar/{jid_hash}?s=256&d={fallback_url}"
 
     async def _try_download_image(self, url: str) -> Optional[Tuple[str, bytes]]:
@@ -244,15 +242,10 @@ class XMPPBridgeClient(slixmpp.ClientXMPP):
         if not (url.startswith("http://") or url.startswith("https://")):
             return None
         lower = url.lower().split("?")[0]
-        if any(
-            lower.endswith(ext)
-            for ext in [".png", ".jpg", ".jpeg", ".gif", ".webp", ".mp4"]
-        ):
+        if any(lower.endswith(ext) for ext in [".png", ".jpg", ".jpeg", ".gif", ".webp", ".mp4"]):
             try:
                 async with aiohttp.ClientSession() as sess:
-                    async with sess.get(
-                        url, timeout=aiohttp.ClientTimeout(total=15)
-                    ) as resp:
+                    async with sess.get(url, timeout=aiohttp.ClientTimeout(total=15)) as resp:
                         if resp.status == 200:
                             data = await resp.read()
                             if len(data) <= 15 * 1024 * 1024:
@@ -271,15 +264,11 @@ class XMPPBridgeClient(slixmpp.ClientXMPP):
                 try:
                     namespaces = xep_0384.is_encrypted(msg)
                 except Exception as e:
-                    logger.error(
-                        "is_encrypted() raised for %s: %s", msg["from"], e, exc_info=True
-                    )
+                    logger.error("is_encrypted() raised for %s: %s", msg["from"], e, exc_info=True)
                     namespaces = set()
                 if namespaces:
                     try:
-                        decrypted, device_info = await asyncio.wait_for(
-                            xep_0384.decrypt_message(msg), timeout=20
-                        )
+                        decrypted, device_info = await asyncio.wait_for(xep_0384.decrypt_message(msg), timeout=20)
                         logger.debug(
                             "Decrypted OMEMO message (namespaces=%s) from device: %s",
                             namespaces,
@@ -331,9 +320,7 @@ class XMPPBridgeClient(slixmpp.ClientXMPP):
                         is_self=False,
                     )
                 except Exception as e:
-                    logger.error(
-                        "Error processing XMPP message callback: %s", e, exc_info=True
-                    )
+                    logger.error("Error processing XMPP message callback: %s", e, exc_info=True)
 
     async def _on_groupchat_message(self, msg):
         """Handle incoming Multi-User Chat (MUC) messages."""
@@ -372,9 +359,7 @@ class XMPPBridgeClient(slixmpp.ClientXMPP):
                         is_self=False,
                     )
                 except Exception as e:
-                    logger.error(
-                        "Error processing XMPP MUC callback: %s", e, exc_info=True
-                    )
+                    logger.error("Error processing XMPP MUC callback: %s", e, exc_info=True)
 
     async def _on_carbon_received(self, msg):
         """Handle carbon copy of incoming message delivered to another client."""
@@ -392,9 +377,7 @@ class XMPPBridgeClient(slixmpp.ClientXMPP):
                 if img_dl:
                     files_to_send.append(img_dl)
 
-                logger.info(
-                    "Received XMPP carbon message from %s: %s", from_jid, body[:50]
-                )
+                logger.info("Received XMPP carbon message from %s: %s", from_jid, body[:50])
                 if self.on_message_callback:
                     await self.on_message_callback(
                         sender_jid=from_jid,
@@ -449,9 +432,7 @@ class XMPPBridgeClient(slixmpp.ClientXMPP):
         try:
             stanza = self.make_message(mto=recipient_jid, mtype=mtype)
             stanza["body"] = body
-            message, encryption_errors = await xep_0384.encrypt_message(
-                stanza, {JID(recipient_jid)}
-            )
+            message, encryption_errors = await xep_0384.encrypt_message(stanza, {JID(recipient_jid)})
             if encryption_errors:
                 logger.info(
                     "Non-critical OMEMO encryption errors for %s: %s",
@@ -474,9 +455,7 @@ class XMPPBridgeClient(slixmpp.ClientXMPP):
             )
             return False
 
-    async def send_chat_message(
-        self, recipient_jid: str, body: str, is_groupchat: bool = False
-    ) -> bool:
+    async def send_chat_message(self, recipient_jid: str, body: str, is_groupchat: bool = False) -> bool:
         """Send a message to a direct contact JID or MUC room.
 
         Returns False (and logs) instead of silently swallowing a send made
@@ -497,9 +476,7 @@ class XMPPBridgeClient(slixmpp.ClientXMPP):
             if not sent:
                 self.send_message(mto=recipient_jid, mbody=body, mtype=mtype)
         except Exception as e:
-            logger.error(
-                "Error sending XMPP message to %s: %s", recipient_jid, e, exc_info=True
-            )
+            logger.error("Error sending XMPP message to %s: %s", recipient_jid, e, exc_info=True)
             return False
         logger.info("Sent XMPP message to %s (%s): %s", recipient_jid, mtype, body[:50])
         return True

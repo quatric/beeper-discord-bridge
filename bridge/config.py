@@ -170,9 +170,7 @@ class Config:
                 matrix_data.get("homeserver", "https://matrix.beeper.com"),
             ),
             user_id=os.getenv("MATRIX_USER_ID", matrix_data.get("user_id", "")),
-            access_token=os.getenv(
-                "MATRIX_ACCESS_TOKEN", matrix_data.get("access_token", "")
-            ),
+            access_token=os.getenv("MATRIX_ACCESS_TOKEN", matrix_data.get("access_token", "")),
             device_id=os.getenv("MATRIX_DEVICE_ID", matrix_data.get("device_id", None)),
             store_path=os.getenv(
                 "MATRIX_STORE_PATH",
@@ -201,9 +199,7 @@ class Config:
         # Admin user IDs parsing
         admin_ids_raw = discord_data.get("admin_user_ids", [])
         if isinstance(admin_ids_raw, str):
-            admin_ids = [
-                int(x.strip()) for x in admin_ids_raw.split(",") if x.strip().isdigit()
-            ]
+            admin_ids = [int(x.strip()) for x in admin_ids_raw.split(",") if x.strip().isdigit()]
         elif isinstance(admin_ids_raw, list):
             admin_ids = [int(x) for x in admin_ids_raw if str(x).isdigit()]
         else:
@@ -211,15 +207,11 @@ class Config:
 
         env_admin_ids = os.getenv("DISCORD_ADMIN_USER_IDS")
         if env_admin_ids:
-            admin_ids = [
-                int(x.strip()) for x in env_admin_ids.split(",") if x.strip().isdigit()
-            ]
+            admin_ids = [int(x.strip()) for x in env_admin_ids.split(",") if x.strip().isdigit()]
 
         discord_cfg = DiscordConfig(
             bot_token=os.getenv("DISCORD_BOT_TOKEN", discord_data.get("bot_token", "")),
-            guild_id=int(
-                os.getenv("DISCORD_GUILD_ID", discord_data.get("guild_id", 0)) or 0
-            ),
+            guild_id=int(os.getenv("DISCORD_GUILD_ID", discord_data.get("guild_id", 0)) or 0),
             admin_user_ids=admin_ids,
             category_mode=os.getenv(
                 "DISCORD_CATEGORY_MODE",
@@ -272,9 +264,7 @@ class Config:
                     bridge_data.get("auto_create_channels", True),
                 )
             ),
-            log_level=os.getenv(
-                "BRIDGE_LOG_LEVEL", bridge_data.get("log_level", "INFO")
-            ),
+            log_level=os.getenv("BRIDGE_LOG_LEVEL", bridge_data.get("log_level", "INFO")),
             send_reactions=bool(
                 os.getenv(
                     "BRIDGE_SEND_REACTIONS",
@@ -308,22 +298,15 @@ class Config:
                 "XMPP_STATUS_MESSAGE",
                 xmpp_data.get("status_message", "Online via Discord Bridge"),
             ),
-            category_name=os.getenv(
-                "XMPP_CATEGORY_NAME", xmpp_data.get("category_name", "💬 XMPP")
-            ),
-            auto_reconnect=bool(
-                os.getenv("XMPP_AUTO_RECONNECT", xmpp_data.get("auto_reconnect", True))
-            ),
-            omemo_enabled=bool(
-                os.getenv("XMPP_OMEMO_ENABLED", xmpp_data.get("omemo_enabled", True))
-            ),
+            category_name=os.getenv("XMPP_CATEGORY_NAME", xmpp_data.get("category_name", "💬 XMPP")),
+            auto_reconnect=bool(os.getenv("XMPP_AUTO_RECONNECT", xmpp_data.get("auto_reconnect", True))),
+            omemo_enabled=bool(os.getenv("XMPP_OMEMO_ENABLED", xmpp_data.get("omemo_enabled", True))),
             omemo_data_path=os.getenv(
                 "XMPP_OMEMO_DATA_PATH",
                 xmpp_data.get("omemo_data_path", "./xmpp_omemo.json"),
             ),
             contact_display_names={
-                str(k).lower(): str(v)
-                for k, v in (xmpp_data.get("contact_display_names", {}) or {}).items()
+                str(k).lower(): str(v) for k, v in (xmpp_data.get("contact_display_names", {}) or {}).items()
             },
         )
 
@@ -332,9 +315,7 @@ class Config:
             enabled=bool(os.getenv("TEAMS_ENABLED", teams_data.get("enabled", False))),
             auth_token=os.getenv("TEAMS_AUTH_TOKEN", teams_data.get("auth_token", "")),
             client_id=os.getenv("TEAMS_CLIENT_ID", teams_data.get("client_id", "")),
-            tenant_id=os.getenv(
-                "TEAMS_TENANT_ID", teams_data.get("tenant_id", "common")
-            ),
+            tenant_id=os.getenv("TEAMS_TENANT_ID", teams_data.get("tenant_id", "common")),
             poll_interval_seconds=int(
                 os.getenv(
                     "TEAMS_POLL_INTERVAL_SECONDS",
@@ -410,9 +391,7 @@ class Config:
                 bluebubbles_data.get("category_name", "💬 iMessage"),
             ),
             max_attachment_size_mb=int(
-                bluebubbles_data.get(
-                    "max_attachment_size_mb", bridge_data.get("max_attachment_size_mb", 25)
-                )
+                bluebubbles_data.get("max_attachment_size_mb", bridge_data.get("max_attachment_size_mb", 25))
             ),
         )
 
@@ -423,19 +402,13 @@ class Config:
             password=os.getenv("AIM_PASSWORD", aim_data.get("password", "")),
             server=os.getenv("AIM_SERVER", aim_data.get("server", "iwarg.ddns.net")),
             port=int(os.getenv("AIM_PORT", aim_data.get("port", 5190))),
-            category_name=os.getenv(
-                "AIM_CATEGORY_NAME", aim_data.get("category_name", "💬 AIM Phoenix")
-            ),
-            away_message=os.getenv(
-                "AIM_AWAY_MESSAGE", aim_data.get("away_message", "")
-            ),
+            category_name=os.getenv("AIM_CATEGORY_NAME", aim_data.get("category_name", "💬 AIM Phoenix")),
+            away_message=os.getenv("AIM_AWAY_MESSAGE", aim_data.get("away_message", "")),
             status_message=os.getenv(
                 "AIM_STATUS_MESSAGE",
                 aim_data.get("status_message", "Online via Discord Bridge"),
             ),
-            auto_reconnect=bool(
-                os.getenv("AIM_AUTO_RECONNECT", aim_data.get("auto_reconnect", True))
-            ),
+            auto_reconnect=bool(os.getenv("AIM_AUTO_RECONNECT", aim_data.get("auto_reconnect", True))),
             reconnect_delay_seconds=int(
                 os.getenv(
                     "AIM_RECONNECT_DELAY_SECONDS",
@@ -459,12 +432,8 @@ class Config:
                 "SLSKD_CATEGORY_NAME",
                 slskd_data.get("category_name", "💬 Soulseek"),
             ),
-            sync_rooms=bool(
-                os.getenv("SLSKD_SYNC_ROOMS", slskd_data.get("sync_rooms", True))
-            ),
-            sync_private=bool(
-                os.getenv("SLSKD_SYNC_PRIVATE", slskd_data.get("sync_private", True))
-            ),
+            sync_rooms=bool(os.getenv("SLSKD_SYNC_ROOMS", slskd_data.get("sync_rooms", True))),
+            sync_private=bool(os.getenv("SLSKD_SYNC_PRIVATE", slskd_data.get("sync_private", True))),
             sync_self_messages=bool(
                 os.getenv(
                     "SLSKD_SYNC_SELF_MESSAGES",
@@ -476,12 +445,8 @@ class Config:
         email_data = data.get("email", {})
         email_cfg = EmailConfig(
             enabled=bool(os.getenv("EMAIL_ENABLED", email_data.get("enabled", False))),
-            imap_host=os.getenv(
-                "EMAIL_IMAP_HOST", email_data.get("imap_host", "imap.gmail.com")
-            ),
-            imap_port=int(
-                os.getenv("EMAIL_IMAP_PORT", email_data.get("imap_port", 993))
-            ),
+            imap_host=os.getenv("EMAIL_IMAP_HOST", email_data.get("imap_host", "imap.gmail.com")),
+            imap_port=int(os.getenv("EMAIL_IMAP_PORT", email_data.get("imap_port", 993))),
             accounts=[
                 EmailAccount(
                     address=acct.get("address", ""),
@@ -496,12 +461,8 @@ class Config:
                     email_data.get("poll_interval_seconds", 60),
                 )
             ),
-            channel_name=os.getenv(
-                "EMAIL_CHANNEL_NAME", email_data.get("channel_name", "alert")
-            ),
-            category_name=os.getenv(
-                "EMAIL_CATEGORY_NAME", email_data.get("category_name", "Log")
-            ),
+            channel_name=os.getenv("EMAIL_CHANNEL_NAME", email_data.get("channel_name", "alert")),
+            category_name=os.getenv("EMAIL_CATEGORY_NAME", email_data.get("category_name", "Log")),
         )
 
         return cls(
