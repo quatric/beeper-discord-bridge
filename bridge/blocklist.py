@@ -1,4 +1,5 @@
 """Drop everything to or from blocked contacts. Terms live in blocklist.txt (not in git)."""
+
 import functools
 import inspect
 import logging
@@ -6,9 +7,23 @@ import re
 from pathlib import Path
 
 PATH = Path(__file__).resolve().parent.parent / "blocklist.txt"
-IDENTITY = ("chat_id", "chat_guid", "chat_name", "chat_title", "sender_name", "sender_id",
-            "sender_jid", "sender", "sender_addr", "room_jid", "room_id", "matrix_room_id",
-            "sender_screen_name", "screen_name", "subject")
+IDENTITY = (
+    "chat_id",
+    "chat_guid",
+    "chat_name",
+    "chat_title",
+    "sender_name",
+    "sender_id",
+    "sender_jid",
+    "sender",
+    "sender_addr",
+    "room_jid",
+    "room_id",
+    "matrix_room_id",
+    "sender_screen_name",
+    "screen_name",
+    "subject",
+)
 log = logging.getLogger(__name__)
 
 
