@@ -21,6 +21,7 @@ from nio import (
     RoomMessageEmote,
 )
 
+from .blocklist import drop_blocked
 from .config import Config
 from .database import Database
 from .matrix_client import MatrixBridgeClient
@@ -324,6 +325,7 @@ class BeeperDiscordBridge:
 
     # ---------------- Matrix -> Discord Relay ---------------- #
 
+    @drop_blocked
     async def handle_matrix_room_discovered(self, room_id: str, room: MatrixRoom, only_if_named: bool = True) -> bool:
         """Called when a room is discovered or joined in Matrix."""
         if not self.config.bridge.auto_create_channels:
@@ -357,6 +359,7 @@ class BeeperDiscordBridge:
         )
         return channel is not None
 
+    @drop_blocked
     async def handle_matrix_message(self, room: MatrixRoom, event: Any, is_self: bool = False):
         """Handle incoming Matrix message event and forward to Discord."""
         # Deduplication check
@@ -463,6 +466,7 @@ class BeeperDiscordBridge:
 
     # ---------------- XMPP -> Discord Relay ---------------- #
 
+    @drop_blocked
     async def handle_xmpp_message(
         self,
         sender_jid: str,
@@ -549,6 +553,7 @@ class BeeperDiscordBridge:
 
     # ---------------- MS Teams -> Discord Relay ---------------- #
 
+    @drop_blocked
     async def handle_teams_message(
         self,
         chat_id: str,
@@ -651,6 +656,7 @@ class BeeperDiscordBridge:
 
     # ---------------- Beeper Desktop API -> Discord Relay ---------------- #
 
+    @drop_blocked
     async def handle_beeper_desktop_message(
         self,
         chat_id: str,
@@ -733,6 +739,7 @@ class BeeperDiscordBridge:
 
     # ---------------- BlueBubbles -> Discord Relay ---------------- #
 
+    @drop_blocked
     async def handle_bluebubbles_message(
         self,
         chat_id: str,
@@ -815,6 +822,7 @@ class BeeperDiscordBridge:
             if not is_self:
                 await self.bluebubbles_client.mark_chat_read(chat_id)
 
+    @drop_blocked
     async def handle_bluebubbles_reaction(
         self,
         chat_guid: str,
@@ -848,6 +856,7 @@ class BeeperDiscordBridge:
                 mapping["discord_channel_id"], mapping["discord_message_id"], emoji
             )
 
+    @drop_blocked
     async def handle_discord_reaction(
         self,
         matrix_room_id: str,
@@ -880,6 +889,7 @@ class BeeperDiscordBridge:
 
     # ---------------- AIM Phoenix -> Discord Relay ---------------- #
 
+    @drop_blocked
     async def handle_aim_message(
         self,
         sender_screen_name: str,
@@ -941,6 +951,7 @@ class BeeperDiscordBridge:
                 silent=is_self,
             )
 
+    @drop_blocked
     async def handle_aim_buddy_update(self, screen_name: str, online: bool, is_away: bool):
         """Handle status notifications for AIM buddies."""
         logger.debug(
@@ -950,6 +961,7 @@ class BeeperDiscordBridge:
             is_away,
         )
 
+    @drop_blocked
     async def handle_slskd_message(
         self,
         chat_id: str,
@@ -1027,6 +1039,7 @@ class BeeperDiscordBridge:
                 silent=is_self,
             )
 
+    @drop_blocked
     async def handle_email_message(
         self,
         account: str,
@@ -1096,6 +1109,7 @@ class BeeperDiscordBridge:
                 except Exception as exc:
                     logger.warning("Could not rename channel %s (%s): %s", ch.name, ch.id, exc)
 
+    @drop_blocked
     async def handle_teams_auth_prompt(self, uri: str, code: str, message: str):
         """Send device code prompt to Discord status channel."""
         embed = discord.Embed(
@@ -1112,6 +1126,7 @@ class BeeperDiscordBridge:
 
     # ---------------- Discord -> Matrix/XMPP/Teams/Beeper/BlueBubbles/AIM Relay ---------------- #
 
+    @drop_blocked
     async def handle_discord_message(self, message: discord.Message, matrix_room_id: str):
         """Handle user message in Discord and send to Matrix, XMPP, Teams, Beeper Desktop, BlueBubbles, or AIM."""
         self.db.update_room_activity(matrix_room_id)
